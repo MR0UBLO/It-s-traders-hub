@@ -12,6 +12,7 @@ const EMAIL_ENABLED = false; // OTP shown on screen
 
 // Initial real-account credits are tracked separately from M-PESA transactions.
 const INITIAL_CREDIT_PHONE_MARKER = "INITIAL_ACCOUNT_CREDIT";
+const MWANGI_INITIAL_CREDIT_PHONE_MARKER = "MWANGI_INITIAL_ACCOUNT_CREDIT";
 const MPESA_USD_RATE = Number(process.env.MPESA_USD_RATE || 130);
 
 function initialRealCreditUsd(email: string): number | undefined {
@@ -35,13 +36,16 @@ function initialRealCreditUsd(email: string): number | undefined {
 async function ensureInitialCreditRecord(userId: number, email: string, accountCreatedAt: Date): Promise<void> {
   const initialUsd = initialRealCreditUsd(email);
   if (initialUsd === undefined) return;
+  const creditMarker = email.trim().toLowerCase() === "mwangiianmuriuki5@gmail.com"
+    ? MWANGI_INITIAL_CREDIT_PHONE_MARKER
+    : INITIAL_CREDIT_PHONE_MARKER;
 
   const [existingCredit] = await db.select({ id: depositsTable.id })
     .from(depositsTable)
     .where(and(
       eq(depositsTable.userId, userId),
       eq(depositsTable.accountType, "real"),
-      eq(depositsTable.phone, INITIAL_CREDIT_PHONE_MARKER),
+      eq(depositsTable.phone, creditMarker),
     ))
     .limit(1);
   if (existingCredit) return;
@@ -51,11 +55,13 @@ async function ensureInitialCreditRecord(userId: number, email: string, accountC
     accountType: "real",
     amount: String(initialUsd * MPESA_USD_RATE),
     status: "completed",
-    phone: INITIAL_CREDIT_PHONE_MARKER,
+    phone: creditMarker,
     completedAt: accountCreatedAt,
   });
   await db.update(walletsTable)
-    .set({ totalDeposited: sql`${walletsTable.totalDeposited} + ${String(initialUsd)}` })
+    .set(email.trim().toLowerCase() === "mwangiianmuriuki5@gmail.com"
+      ? { balance: String(initialUsd), totalDeposited: sql`${walletsTable.totalDeposited} + ${String(initialUsd)}` }
+      : { totalDeposited: sql`${walletsTable.totalDeposited} + ${String(initialUsd)}` })
     .where(eq(walletsTable.userId, userId));
 }
 
@@ -116,7 +122,9 @@ router.post("/register", async (req, res) => {
             accountType: "real",
             amount: String(initialRealBalance * MPESA_USD_RATE),
             status: "completed",
-            phone: INITIAL_CREDIT_PHONE_MARKER,
+            phone: email.trim().toLowerCase() === "mwangiianmuriuki5@gmail.com"
+              ? MWANGI_INITIAL_CREDIT_PHONE_MARKER
+              : INITIAL_CREDIT_PHONE_MARKER,
             completedAt: user.createdAt,
           })]
         : []),
