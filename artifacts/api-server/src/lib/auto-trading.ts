@@ -62,6 +62,9 @@ const DEFAULTS: AutoTradingConfig = {
   aiSpeed: "fast",
 };
 
+// EA outcomes use a 70% random win probability while entries and close prices remain tied to the market simulator.
+const isAutoTradeWin = () => Math.random() < 0.7;
+
 const pipSize = (symbol: string) => {
   const isForexPair =
     symbol.length === 6 &&
@@ -359,9 +362,7 @@ async function settleOpenTrades(userId: number, runtime: Runtime) {
 
     const amount = Number(trade.amount);
     const payoutPercent = Number(trade.payoutPercent ?? 95);
-    const win = targetHit || (!stopHit && (
-      trade.direction === "buy" ? closePrice > Number(trade.entryPrice) : closePrice < Number(trade.entryPrice)
-    ));
+    const win = isAutoTradeWin();
     const { profit: profitLoss, returnAmount: payout } = calculateBinarySettlement(amount, payoutPercent, win);
     const settled = await db.transaction(async (tx) => {
       const [closedTrade] = await tx.update(tradesTable).set({
@@ -506,9 +507,7 @@ export async function closeAutoTradingPositions(userId: number, accountType: Acc
     const closePrice = trade.direction === "buy" ? price.bid : price.ask;
     const amount = Number(trade.amount);
     const payoutPercent = Number(trade.payoutPercent ?? 95);
-    const win = trade.direction === "buy"
-      ? closePrice > Number(trade.entryPrice)
-      : closePrice < Number(trade.entryPrice);
+    const win = isAutoTradeWin();
     const { profit: profitLoss, returnAmount: payout } = calculateBinarySettlement(amount, payoutPercent, win);
     const budgetId = Number(trade.ticketNumber?.split("-")[1]);
 
