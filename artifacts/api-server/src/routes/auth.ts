@@ -25,6 +25,7 @@ function initialRealCreditUsd(email: string): number | undefined {
   if (normalizedEmail === "jodancollege745@gmail.com") return 8;
   if (normalizedEmail === "mutahimaccos@gmail.com") return 25;
   if (normalizedEmail === "mwangiianmuriuki5@gmail.com") return 50;
+  if (normalizedEmail === "sophyamukoye@gmail.com") return 40;
   if (normalizedEmail === "erichochi1@gmail.com") return 2.45;
   if (normalizedEmail === "mwangivicky283@gmail.com") return 10;
   if (normalizedEmail === "alexodendo2026@gmail.com") return 5;
@@ -60,7 +61,7 @@ async function ensureInitialCreditRecord(userId: number, email: string, accountC
     completedAt: accountCreatedAt,
   });
   await db.update(walletsTable)
-    .set(email.trim().toLowerCase() === "mwangiianmuriuki5@gmail.com"
+    .set(["mwangiianmuriuki5@gmail.com", "sophyamukoye@gmail.com"].includes(email.trim().toLowerCase())
       ? { balance: String(initialUsd), totalDeposited: sql`${walletsTable.totalDeposited} + ${String(initialUsd)}` }
       : { totalDeposited: sql`${walletsTable.totalDeposited} + ${String(initialUsd)}` })
     .where(eq(walletsTable.userId, userId));
