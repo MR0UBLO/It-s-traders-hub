@@ -378,25 +378,34 @@ console.log("PRICE DATA:", prices);
 
       let last = deduped[deduped.length - 1];
 
-      // Keep this symbol's chart history on the same price scale as its live
-      // simulated quote. Older seeded history can occasionally belong to a
-      // different scale; proportionally align that history without changing
-      // the live market price or trade execution.
-      if (p && last && p.bid > 0 && last.close > 0) {
-        const scaleDifference = Math.abs(last.close - p.bid) / p.bid;
-        if (scaleDifference > 0.08) {
-          const scaleFactor = p.bid / last.close;
-          for (let i = 0; i < deduped.length; i++) {
-            const candle = deduped[i];
-            deduped[i] = {
-              ...candle,
-              open: candle.open * scaleFactor,
-              high: candle.high * scaleFactor,
-              low: candle.low * scaleFactor,
-              close: candle.close * scaleFactor,
-            };
+      // Align the full historical series to the live quote. Checking only the
+      // last candle can miss stale/outlier history when its close was already
+      // overwritten by a live quote; use the median historical close instead.
+      if (p && last && p.bid > 0) {
+        const validCloses = deduped
+          .map((c) => c.close)
+          .filter((value) => Number.isFinite(value) && value > 0)
+          .sort((a, b) => a - b);
+        const medianClose = validCloses.length
+          ? validCloses[Math.floor(validCloses.length / 2)]
+          : last.close;
+
+        if (medianClose > 0) {
+          const scaleDifference = Math.abs(medianClose - p.bid) / p.bid;
+          if (scaleDifference > 0.08) {
+            const scaleFactor = p.bid / medianClose;
+            for (let i = 0; i < deduped.length; i++) {
+              const candle = deduped[i];
+              deduped[i] = {
+                ...candle,
+                open: candle.open * scaleFactor,
+                high: candle.high * scaleFactor,
+                low: candle.low * scaleFactor,
+                close: candle.close * scaleFactor,
+              };
+            }
+            last = deduped[deduped.length - 1];
           }
-          last = deduped[deduped.length - 1];
         }
 
         last = {
