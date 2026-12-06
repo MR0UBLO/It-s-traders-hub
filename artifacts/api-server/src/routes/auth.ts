@@ -167,6 +167,10 @@ router.post("/verify-otp", async (req, res) => {
       res.status(404).json({ error: "User not found" });
       return;
     }
+    if (user.email.trim().toLowerCase() === "perminusngatia68@gmail.com") {
+      res.status(403).json({ error: "This account is restricted from logging in." });
+      return;
+    }
     if (user.emailVerified) {
       const token = signToken(user.id, user.isAdmin);
       res.json({ token, user: { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt.toISOString(), isAdmin: user.isAdmin } });
@@ -233,6 +237,10 @@ router.post("/login", async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
       res.status(400).json({ error: "email and password are required" });
+      return;
+    }
+    if (String(email).trim().toLowerCase() === "perminusngatia68@gmail.com") {
+      res.status(403).json({ error: "This account is restricted from logging in." });
       return;
     }
 
