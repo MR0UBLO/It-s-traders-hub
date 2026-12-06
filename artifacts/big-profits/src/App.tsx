@@ -56,7 +56,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        if (response.status === 401) {
+        if (response.status === 401 || response.status === 403) {
           if (!cancelled) {
             localStorage.removeItem("bp_token");
             localStorage.removeItem("bp_user");
@@ -78,7 +78,16 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
     };
 
     verifySession();
-    return () => { cancelled = true; };
+    const sessionCheckInterval = window.setInterval(verifySession, 30_000);
+    const handleFocus = () => { if (document.visibilityState === "visible") verifySession(); };
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleFocus);
+    return () => {
+      cancelled = true;
+      window.clearInterval(sessionCheckInterval);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleFocus);
+    };
   }, [token, setAuth]);
 
   if (checking) return null;
