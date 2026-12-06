@@ -1,5 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { db, usersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || "big-profits-secret-key";
 
@@ -8,7 +10,7 @@ export interface AuthRequest extends Request {
   isAdmin?: boolean;
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
+export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     res.status(401).json({ error: "Unauthorized" });
@@ -18,11 +20,20 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   const token = authHeader.slice(7);
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { userId: number; isAdmin: boolean };
+    const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
+    if (!user || user.email.trim().toLowerCase() === "perminusngatia68@gmail.com") {
+      res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
+      return;
+    }
     req.userId = payload.userId;
     req.isAdmin = payload.isAdmin;
     next();
-  } catch {
-    res.status(401).json({ error: "Invalid token" });
+  } catch (err) {
+    if (err instanceof jwt.JsonWebTokenError || err instanceof jwt.TokenExpiredError) {
+      res.status(401).json({ error: "Invalid token" });
+      return;
+    }
+    res.status(500).json({ error: "Authentication check failed" });
     return;
   }
 }
