@@ -80,6 +80,10 @@ function generateOtp(): string {
 router.post("/register", async (req, res) => {
   try {
     const { email, password, name, phoneNumber, termsAccepted } = req.body;
+    if (String(email || "").trim().toLowerCase() === "mbayaian33@gmail.com") {
+      res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
+      return;
+    }
     if (!email || !password || !name || typeof phoneNumber !== "string" || !phoneNumber.trim()) {
       res.status(400).json({ error: "email, password, name, and phone number are required" });
       return;
@@ -168,8 +172,8 @@ router.post("/verify-otp", async (req, res) => {
       res.status(404).json({ error: "User not found" });
       return;
     }
-    if (user.email.trim().toLowerCase() === "perminusngatia68@gmail.com") {
-      res.status(403).json({ error: "This account is restricted from logging in." });
+    if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(user.email.trim().toLowerCase())) {
+      res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
       return;
     }
     if (user.emailVerified) {
@@ -240,8 +244,8 @@ router.post("/login", async (req, res) => {
       res.status(400).json({ error: "email and password are required" });
       return;
     }
-    if (String(email).trim().toLowerCase() === "perminusngatia68@gmail.com") {
-      res.status(403).json({ error: "This account is restricted from logging in." });
+    if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(String(email).trim().toLowerCase())) {
+      res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
       return;
     }
 
