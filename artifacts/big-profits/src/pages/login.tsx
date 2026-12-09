@@ -27,7 +27,11 @@ export default function Login() {
     if (typeof window === "undefined") return null;
     const notice = localStorage.getItem("bp_restriction_notice");
     if (notice) localStorage.removeItem("bp_restriction_notice");
-    return notice;
+    // Normalize older cached restriction copy so all restricted accounts see
+    // the same current, support-review notice instead of stale account-specific text.
+    return notice?.startsWith("Access to Tradollar is restricted")
+      ? "Access to Tradollar is restricted. Please contact official Tradollar support to review your account status."
+      : notice;
   });
 
   const form = useForm<LoginValues>({
