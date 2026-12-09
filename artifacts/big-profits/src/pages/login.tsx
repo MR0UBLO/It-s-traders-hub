@@ -28,9 +28,9 @@ export default function Login() {
     const notice = localStorage.getItem("bp_restriction_notice");
     if (notice) localStorage.removeItem("bp_restriction_notice");
     // Normalize older cached restriction copy so all restricted accounts see
-    // the same current, support-review notice instead of stale account-specific text.
+    // the same current, M-PESA P2P disconnection notice instead of stale account-specific text.
     return notice?.startsWith("Access to Tradollar is restricted")
-      ? "Access to Tradollar is restricted. Please contact official Tradollar support to review your account status."
+      ? "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance."
       : notice;
   });
 
