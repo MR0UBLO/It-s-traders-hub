@@ -52,7 +52,6 @@ export default function Login() {
       if (!res.ok) {
         if (res.status === 403 && data.error?.includes("Access to Tradollar is restricted")) {
           setRestrictionNotice(data.error);
-          toast({ title: "Account restricted", description: data.error, variant: "destructive" });
           return;
         }
         if (data.requiresVerification) {
