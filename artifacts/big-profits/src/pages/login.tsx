@@ -50,7 +50,7 @@ export default function Login() {
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 403 && data.error?.includes("withdrawal M-PESA P2P number")) {
+        if (res.status === 403 && data.error?.includes("Access to Tradollar is restricted")) {
           setRestrictionNotice(data.error);
           toast({ title: "Account restricted", description: data.error, variant: "destructive" });
           return;
