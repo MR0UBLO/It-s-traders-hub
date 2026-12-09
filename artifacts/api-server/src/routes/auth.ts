@@ -263,7 +263,7 @@ router.post("/login", async (req, res) => {
       return;
     }
     if (RESTRICTED_ACCOUNT_EMAILS.includes(String(email).trim().toLowerCase())) {
-      res.status(403).json({ error: getAccountRestrictionMessage(user.email) });
+      res.status(403).json({ error: getAccountRestrictionMessage(String(email)) });
       return;
     }
     if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(String(email).trim().toLowerCase())) {
