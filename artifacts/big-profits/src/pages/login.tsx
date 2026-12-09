@@ -23,6 +23,12 @@ export default function Login() {
   const { setAuth } = useAuth();
   const { toast } = useToast();
   const [isPending, setIsPending] = useState(false);
+  const [restrictionNotice, setRestrictionNotice] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const notice = localStorage.getItem("bp_restriction_notice");
+    if (notice) localStorage.removeItem("bp_restriction_notice");
+    return notice;
+  });
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -44,6 +50,11 @@ export default function Login() {
       const data = await res.json();
 
       if (!res.ok) {
+        if (res.status === 403 && data.error?.includes("withdrawal M-PESA P2P number")) {
+          setRestrictionNotice(data.error);
+          toast({ title: "Account restricted", description: data.error, variant: "destructive" });
+          return;
+        }
         if (data.requiresVerification) {
           toast({
             title: "Email not verified",
@@ -109,6 +120,12 @@ export default function Login() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
             <p className="text-muted-foreground text-sm mt-1.5">Log in to your trading account</p>
+            {restrictionNotice && (
+              <div role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                <p className="font-semibold mb-1">Account restricted</p>
+                <p>{restrictionNotice}</p>
+              </div>
+            )}
           </div>
 
           <Form {...form}>
