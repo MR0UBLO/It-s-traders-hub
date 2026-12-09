@@ -21,8 +21,10 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { userId: number; isAdmin: boolean };
     const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
-    if (!user || ["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(user.email.trim().toLowerCase())) {
-      res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
+    if (!user || user.email.trim().toLowerCase() === "sipaainasioki@gmail.com") {
+      res.status(403).json({ error: user?.email.trim().toLowerCase() === "sipaainasioki@gmail.com"
+        ? "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance."
+        : "This account is restricted from accessing Tradollar." });
       return;
     }
     req.userId = payload.userId;
