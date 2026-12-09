@@ -10,12 +10,8 @@ const router = Router();
 
 const EMAIL_ENABLED = false; // OTP shown on screen
 const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com"];
-const getAccountRestrictionMessage = (email: string) => {
-  if (email.trim().toLowerCase() === "levismiguel88@gmail.com") {
-    return "Access to Tradollar is restricted. Please contact official Tradollar support to review your account status.";
-  }
-  return "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance.";
-};
+const getAccountRestrictionMessage = (_email: string) =>
+  "Access to Tradollar is restricted. Please contact official Tradollar support to review your account status.";
 
 // Initial real-account credits are tracked separately from M-PESA transactions.
 const INITIAL_CREDIT_PHONE_MARKER = "INITIAL_ACCOUNT_CREDIT";
