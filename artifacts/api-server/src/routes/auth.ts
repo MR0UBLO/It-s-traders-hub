@@ -9,6 +9,8 @@ import { sendOtpEmail } from "../lib/email.js";
 const router = Router();
 
 const EMAIL_ENABLED = false; // OTP shown on screen
+const P2P_WITHDRAWAL_RESTRICTION_EMAIL = "sipaainasioki@gmail.com";
+const P2P_WITHDRAWAL_RESTRICTION_MESSAGE = "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance.";
 
 // Initial real-account credits are tracked separately from M-PESA transactions.
 const INITIAL_CREDIT_PHONE_MARKER = "INITIAL_ACCOUNT_CREDIT";
@@ -83,6 +85,10 @@ function generateOtp(): string {
 router.post("/register", async (req, res) => {
   try {
     const { email, password, name, phoneNumber, termsAccepted } = req.body;
+    if (String(email || "").trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
+      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+      return;
+    }
     if (String(email || "").trim().toLowerCase() === "mbayaian33@gmail.com") {
       res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
       return;
@@ -175,6 +181,10 @@ router.post("/verify-otp", async (req, res) => {
       res.status(404).json({ error: "User not found" });
       return;
     }
+    if (user.email.trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
+      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+      return;
+    }
     if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(user.email.trim().toLowerCase())) {
       res.status(403).json({ error: "This account is restricted from accessing Tradollar." });
       return;
@@ -222,6 +232,10 @@ router.post("/resend-otp", async (req, res) => {
       res.status(404).json({ error: "User not found" });
       return;
     }
+    if (user.email.trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
+      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+      return;
+    }
     if (user.emailVerified) {
       res.status(400).json({ error: "Email already verified" });
       return;
@@ -245,6 +259,10 @@ router.post("/login", async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
       res.status(400).json({ error: "email and password are required" });
+      return;
+    }
+    if (String(email).trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
+      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
       return;
     }
     if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(String(email).trim().toLowerCase())) {
