@@ -58,6 +58,10 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
         if (response.status === 401 || response.status === 403) {
           if (!cancelled) {
+            if (response.status === 403) {
+              const authError = await response.json().catch(() => ({}));
+              if (authError.error) localStorage.setItem("bp_restriction_notice", authError.error);
+            }
             localStorage.removeItem("bp_token");
             localStorage.removeItem("bp_user");
             logout();
