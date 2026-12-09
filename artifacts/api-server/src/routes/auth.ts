@@ -9,8 +9,14 @@ import { sendOtpEmail } from "../lib/email.js";
 const router = Router();
 
 const EMAIL_ENABLED = false; // OTP shown on screen
-const P2P_WITHDRAWAL_RESTRICTION_EMAIL = "sipaainasioki@gmail.com";
-const P2P_WITHDRAWAL_RESTRICTION_MESSAGE = "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance.";
+const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com"];
+const getAccountRestrictionMessage = (email: string) => {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (normalizedEmail === "sipaainasioki@gmail.com") {
+    return "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance.";
+  }
+  return "Access to Tradollar is restricted. Please contact official Tradollar support to review your account status.";
+};
 
 // Initial real-account credits are tracked separately from M-PESA transactions.
 const INITIAL_CREDIT_PHONE_MARKER = "INITIAL_ACCOUNT_CREDIT";
@@ -85,8 +91,8 @@ function generateOtp(): string {
 router.post("/register", async (req, res) => {
   try {
     const { email, password, name, phoneNumber, termsAccepted } = req.body;
-    if (String(email || "").trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
-      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+    if (RESTRICTED_ACCOUNT_EMAILS.includes(String(email || "").trim().toLowerCase())) {
+      res.status(403).json({ error: getAccountRestrictionMessage(String(email || "")) });
       return;
     }
     if (String(email || "").trim().toLowerCase() === "mbayaian33@gmail.com") {
@@ -181,8 +187,8 @@ router.post("/verify-otp", async (req, res) => {
       res.status(404).json({ error: "User not found" });
       return;
     }
-    if (user.email.trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
-      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+    if (RESTRICTED_ACCOUNT_EMAILS.includes(user.email.trim().toLowerCase())) {
+      res.status(403).json({ error: getAccountRestrictionMessage(user.email) });
       return;
     }
     if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(user.email.trim().toLowerCase())) {
@@ -232,8 +238,8 @@ router.post("/resend-otp", async (req, res) => {
       res.status(404).json({ error: "User not found" });
       return;
     }
-    if (user.email.trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
-      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+    if (RESTRICTED_ACCOUNT_EMAILS.includes(user.email.trim().toLowerCase())) {
+      res.status(403).json({ error: getAccountRestrictionMessage(user.email) });
       return;
     }
     if (user.emailVerified) {
@@ -261,8 +267,8 @@ router.post("/login", async (req, res) => {
       res.status(400).json({ error: "email and password are required" });
       return;
     }
-    if (String(email).trim().toLowerCase() === P2P_WITHDRAWAL_RESTRICTION_EMAIL) {
-      res.status(403).json({ error: P2P_WITHDRAWAL_RESTRICTION_MESSAGE });
+    if (RESTRICTED_ACCOUNT_EMAILS.includes(String(email).trim().toLowerCase())) {
+      res.status(403).json({ error: getAccountRestrictionMessage(user.email) });
       return;
     }
     if (["perminusngatia68@gmail.com", "mbayaian33@gmail.com"].includes(String(email).trim().toLowerCase())) {
