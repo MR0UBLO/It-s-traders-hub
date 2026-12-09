@@ -23,11 +23,9 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
     const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
     if (!user || ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com"].includes(user.email.trim().toLowerCase())) {
       const restrictedEmail = user?.email.trim().toLowerCase();
-      res.status(403).json({ error: restrictedEmail === "sipaainasioki@gmail.com"
+      res.status(403).json({ error: restrictedEmail
         ? "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance."
-        : restrictedEmail === "rooneymuchira09@gmail.com"
-          ? "Access to Tradollar is restricted. Please contact official Tradollar support to review your account status."
-          : "This account is restricted from accessing Tradollar." });
+        : "This account is restricted from accessing Tradollar." });
       return;
     }
     req.userId = payload.userId;
