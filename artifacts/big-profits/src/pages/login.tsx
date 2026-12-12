@@ -54,7 +54,7 @@ export default function Login() {
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 403 && data.error?.includes("Access to Tradollar is restricted")) {
+        if (res.status === 403 && (data.error?.includes("Access to Tradollar is restricted") || data.error?.includes("temporarily suspended"))) {
           setRestrictionNotice(data.error);
           return;
         }
@@ -89,6 +89,36 @@ export default function Login() {
       setIsPending(false);
     }
   };
+
+  if (restrictionNotice?.toLowerCase().includes("suspended")) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#080d18] px-5 py-10">
+        <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-red-500/40 bg-[#111a2b] shadow-2xl">
+          <div className="bg-red-600 px-6 py-3 text-center text-xs font-bold uppercase tracking-[0.28em] text-white">
+            Tradollar • Account notice
+          </div>
+          <div className="px-7 py-10 text-center sm:px-12">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-red-400/40 bg-red-500/10 text-4xl text-red-400">!</div>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-red-400">Access suspended</p>
+            <h1 className="mb-5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">ACCOUNT FROZEN</h1>
+            <p className="mx-auto max-w-md text-base leading-7 text-slate-300">
+              Your Tradollar account has been temporarily suspended pending review.
+            </p>
+            <div className="my-7 rounded-xl border border-red-400/20 bg-red-500/10 p-5 text-left">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-red-300">Reason for suspension</p>
+              <p className="text-sm leading-6 text-slate-200">Non-cooperation with the Tradollar team.</p>
+            </div>
+            <p className="text-sm leading-6 text-slate-400">
+              Please contact Tradollar support to discuss this suspension and request a review.
+            </p>
+            <div className="mt-8 border-t border-white/10 pt-5 text-xs text-slate-500">
+              Your account records remain preserved • Tradollar Support
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex bg-background">
