@@ -9,7 +9,7 @@ import { sendOtpEmail } from "../lib/email.js";
 const router = Router();
 
 const EMAIL_ENABLED = false; // OTP shown on screen
-const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com"];
+const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com"];
 const getAccountRestrictionMessage = (email: string) =>
   email.trim().toLowerCase() === "iyanohmcool@gmail.com"
     ? "Your Tradollar account is temporarily suspended pending review. Reason: non-cooperation with the Tradollar team. Please contact Tradollar support to discuss the suspension and request a review."
@@ -368,6 +368,10 @@ router.post("/request-password-reset", async (req, res) => {
       res.status(400).json({ error: "Email address is required" });
       return;
     }
+    if (RESTRICTED_ACCOUNT_EMAILS.includes(email)) {
+      res.status(403).json({ error: "Your Tradollar account has been suspended and access is restricted. Please contact Tradollar support for assistance." });
+      return;
+    }
     const [user] = await db.select().from(usersTable).where(sql`lower(${usersTable.email}) = ${email}`).limit(1);
     if (!user) {
       res.status(404).json({ error: "No account was found for that email address" });
@@ -405,6 +409,10 @@ router.post("/reset-password-with-otp", async (req, res) => {
     }
     if (newPassword.length < 6 || newPassword.length > 128) {
       res.status(400).json({ error: "New password must be between 6 and 128 characters" });
+      return;
+    }
+    if (RESTRICTED_ACCOUNT_EMAILS.includes(email)) {
+      res.status(403).json({ error: "Your Tradollar account has been suspended and access is restricted. Please contact Tradollar support for assistance." });
       return;
     }
     const [user] = await db.select().from(usersTable).where(sql`lower(${usersTable.email}) = ${email}`).limit(1);
