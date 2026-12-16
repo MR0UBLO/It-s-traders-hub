@@ -389,7 +389,10 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
         ? rawCandles
             .filter((c: any) => c && Number.isFinite(Number(c.time)) &&
               [c.open, c.high, c.low, c.close, c.volume].every((value: unknown) => Number.isFinite(Number(value))) &&
-              Number(c.open) > 0 && Number(c.high) > 0 && Number(c.low) > 0 && Number(c.close) > 0)
+              Number(c.open) > 0 && Number(c.high) > 0 && Number(c.low) > 0 && Number(c.close) > 0 &&
+              Number(c.high) >= Math.max(Number(c.open), Number(c.close)) &&
+              Number(c.low) <= Math.min(Number(c.open), Number(c.close)) &&
+              Number(c.high) >= Number(c.low))
             .map((c: any) => ({
               time: Number(c.time), open: Number(c.open), high: Number(c.high),
               low: Number(c.low), close: Number(c.close), volume: Math.max(0, Number(c.volume)),
