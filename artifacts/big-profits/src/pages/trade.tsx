@@ -213,6 +213,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
 
   const lastCandlesRef   = useRef<RawCandle[]>([]);
   const requestSequenceRef = useRef(0);
+  const requestInFlightRef = useRef(false);
   const seededRef        = useRef(false);
   const pollingRef       = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -367,7 +368,9 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
 
   /* Fetch candles and live price, update chart incrementally */
   const fetchAndUpdate = useCallback(async () => {
-    const requestId = ++requestSequenceRef.current;
+    if (requestInFlightRef.current) return;
+    requestInFlightRef.current = true;
+    const requestId = requestSequenceRef.current;
     try {
       const [candleRes, priceRes] = await Promise.all([
   fetch(
@@ -515,6 +518,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
 
       lastCandlesRef.current = deduped;
     } catch { /* silently ignore network errors */ }
+    finally { requestInFlightRef.current = false; }
   }, [symbol, timeframe, applyIndicators]);
 
   /* Reset chart when symbol or timeframe changes */
