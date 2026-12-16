@@ -212,6 +212,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
   const sma200Ref        = useRef<ISeriesApi<"Line",        Time> | null>(null);
 
   const lastCandlesRef   = useRef<RawCandle[]>([]);
+  const requestSequenceRef = useRef(0);
   const seededRef        = useRef(false);
   const pollingRef       = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -279,7 +280,12 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
     lastCandlesRef.current  = [];
 
     // Redraw SVG drawings whenever the visible chart range changes (zoom/scroll).
-    chart.timeScale().subscribeVisibleLogicalRangeChange(() => setDrawingRenderTick((tick) => tick + 1));
+    chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+      setDrawingRenderTick((tick) => tick + 1);
+      if (range && volChartRef.current) {
+        try { volChartRef.current.timeScale().setVisibleLogicalRange(range); } catch { /* charts may be between layouts */ }
+      }
+    });
 
     chart.subscribeCrosshairMove((param) => {
       if (candleSeriesRef.current && param.seriesData) {
@@ -317,6 +323,22 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
     });
     const vs = vc.addSeries(HistogramSeries, { color: "#3b82f680", priceFormat: { type: "volume" } });
     volChartRef.current = vc; volSeriesRef.current = vs;
+    // Volume can be enabled after the price chart has already loaded. Seed its
+    // complete history immediately instead of waiting for the next live tick.
+    const existingCandles = lastCandlesRef.current;
+    if (existingCandles.length) {
+      vs.setData(existingCandles.map((c) => ({
+        time: Math.floor(c.time / 1000) as Time,
+        value: c.volume,
+        color: c.close >= c.open ? "#22c55e40" : "#ef444440",
+      })));
+      const visibleRange = chartRef.current?.timeScale().getVisibleLogicalRange();
+      if (visibleRange) {
+        try { vc.timeScale().setVisibleLogicalRange(visibleRange); } catch { /* wait for next range update */ }
+      } else {
+        vc.timeScale().fitContent();
+      }
+    }
     const ro = new ResizeObserver(() => {
       if (volContainerRef.current) vc.applyOptions({ width: volContainerRef.current.clientWidth, height: volContainerRef.current.clientHeight });
     });
@@ -345,9 +367,8 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
 
   /* Fetch candles and live price, update chart incrementally */
   const fetchAndUpdate = useCallback(async () => {
-  console.log("fetchAndUpdate running", symbol, timeframe);
-
-  try {
+    const requestId = ++requestSequenceRef.current;
+    try {
       const [candleRes, priceRes] = await Promise.all([
   fetch(
     `${import.meta.env.VITE_API_URL}/market/candles/${symbol}/${timeframe}?limit=200`
@@ -356,14 +377,23 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
     `${import.meta.env.VITE_API_URL}/market/prices`
   ),
 ]);
-      if (!candleRes.ok || !priceRes.ok) return;
+      if (!candleRes.ok || !priceRes.ok || requestId !== requestSequenceRef.current) return;
 
-      const candles: RawCandle[] = await candleRes.json();
-      console.log("CANDLE DATA:", candles);
-      const prices: { symbol: string; bid: number; ask: number }[] = await priceRes.json();
-console.log("PRICE DATA:", prices);
+      const [rawCandles, rawPrices] = await Promise.all([candleRes.json(), priceRes.json()]);
+      if (requestId !== requestSequenceRef.current) return;
 
-      const p = prices.find((d) => d.symbol === symbol);
+      const candles: RawCandle[] = Array.isArray(rawCandles)
+        ? rawCandles
+            .filter((c: any) => c && Number.isFinite(Number(c.time)) &&
+              [c.open, c.high, c.low, c.close, c.volume].every((value: unknown) => Number.isFinite(Number(value))) &&
+              Number(c.open) > 0 && Number(c.high) > 0 && Number(c.low) > 0 && Number(c.close) > 0)
+            .map((c: any) => ({
+              time: Number(c.time), open: Number(c.open), high: Number(c.high),
+              low: Number(c.low), close: Number(c.close), volume: Math.max(0, Number(c.volume)),
+            }))
+        : [];
+      const prices: { symbol: string; bid: number; ask: number }[] = Array.isArray(rawPrices) ? rawPrices : [];
+      const p = prices.find((d) => d.symbol === symbol && Number.isFinite(Number(d.bid)) && Number(d.bid) > 0);
       if (p) {
         setLivePrice({ bid: p.bid, ask: p.ask });
       }
@@ -448,9 +478,22 @@ console.log("PRICE DATA:", prices);
 
       const prev = lastCandlesRef.current;
 
-      // Update only the last bar (or add a new one) — smooth live movement
+      // A delayed/out-of-order response must never send Lightweight Charts
+      // backwards in time. Re-seed if the server's latest candle regresses.
       const prevLast = prev[prev.length - 1];
-      if (prevLast) {
+      const previousTime = prevLast ? Math.floor(prevLast.time / 1000) : null;
+      const nextTime = Math.floor(last.time / 1000);
+      if (prevLast && previousTime !== null && nextTime < previousTime) {
+        candleSeriesRef.current.setData(deduped.map((c) => ({
+          time: Math.floor(c.time / 1000) as Time,
+          open: c.open, high: c.high, low: c.low, close: c.close,
+        })));
+        if (volSeriesRef.current) volSeriesRef.current.setData(deduped.map((c) => ({
+          time: Math.floor(c.time / 1000) as Time,
+          value: c.volume,
+          color: c.close >= c.open ? "#22c55e40" : "#ef444440",
+        })));
+      } else if (prevLast) {
         const lwBar = {
           time:  Math.floor(last.time  / 1000) as Time,
           open:  last.open, high: last.high, low: last.low, close: last.close,
@@ -466,11 +509,9 @@ console.log("PRICE DATA:", prices);
         }
       }
 
-      // Re-seed indicators every 30 updates for accuracy but don't block the live update
-      const prevLen = prev.length;
-      if (Math.abs(deduped.length - prevLen) >= 1 || (deduped.length > 0 && deduped.length % 30 === 0)) {
-        applyIndicators(deduped);
-      }
+      // Recalculate overlays with each accepted candle update so their final
+      // values stay aligned with the live candle, not just completed bars.
+      applyIndicators(deduped);
 
       lastCandlesRef.current = deduped;
     } catch { /* silently ignore network errors */ }
@@ -478,8 +519,16 @@ console.log("PRICE DATA:", prices);
 
   /* Reset chart when symbol or timeframe changes */
   useEffect(() => {
-    seededRef.current      = false;
+    // Invalidate any in-flight request from the previous instrument/timeframe.
+    requestSequenceRef.current += 1;
+    seededRef.current = false;
     lastCandlesRef.current = [];
+    candleSeriesRef.current?.setData([]);
+    ema9Ref.current?.setData([]);
+    ema21Ref.current?.setData([]);
+    sma50Ref.current?.setData([]);
+    sma200Ref.current?.setData([]);
+    volSeriesRef.current?.setData([]);
     setOhlc(null);
     setLivePrice(null);
   }, [symbol, timeframe]);
@@ -516,7 +565,10 @@ console.log("PRICE DATA:", prices);
     fetchAndUpdate();
     if (pollingRef.current) clearInterval(pollingRef.current);
     pollingRef.current = setInterval(fetchAndUpdate, 2000);
-    return () => { if (pollingRef.current) clearInterval(pollingRef.current); };
+    return () => {
+      if (pollingRef.current) clearInterval(pollingRef.current);
+      requestSequenceRef.current += 1;
+    };
   }, [fetchAndUpdate]);
 
   /* Indicator visibility toggle (no full re-seed needed) */
@@ -846,8 +898,8 @@ function PnlAnalytics({ trades }: { trades: any[] }) {
       if (containerRef.current) chart.applyOptions({ width: containerRef.current.clientWidth, height: containerRef.current.clientHeight });
     });
     ro.observe(containerRef.current);
-    return () => { ro.disconnect(); chart.remove(); };
-  }, []);
+    return () => { ro.disconnect(); chart.remove(); chartRef.current = null; seriesRef.current = null; };
+  }, [trades.length > 0]);
 
   useEffect(() => {
     if (!seriesRef.current || !stats.cumulative.length) return;
