@@ -22,10 +22,10 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
     const payload = jwt.verify(token, JWT_SECRET) as { userId: number; isAdmin: boolean };
     const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
     const normalizedEmail = user?.email.trim().toLowerCase();
-    if (!user || ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com", "nancykarunditu@gmail.com", "villarieskoech139@gmail.com"].includes(normalizedEmail || "")) {
+    if (!user || ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com", "nancykarunditu@gmail.com", "villarieskoech139@gmail.com", "topsha04@gmail.com"].includes(normalizedEmail || "")) {
       const message = !user
         ? "Unauthorized"
-        : normalizedEmail === "villarieskoech139@gmail.com" || normalizedEmail === "nancykarunditu@gmail.com"
+        : normalizedEmail === "villarieskoech139@gmail.com" || normalizedEmail === "nancykarunditu@gmail.com" || normalizedEmail === "topsha04@gmail.com"
           ? "Your Tradollar trading account has been frozen due to inactivity. Login and account creation are disabled. Please contact Tradollar support for assistance."
           : normalizedEmail === "smalohmjamo@gmail.com"
           ? "Your Tradollar account has been suspended and access is restricted. Please contact Tradollar support for assistance."
