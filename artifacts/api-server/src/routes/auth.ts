@@ -9,11 +9,11 @@ import { sendOtpEmail } from "../lib/email.js";
 const router = Router();
 
 const EMAIL_ENABLED = false; // OTP shown on screen
-const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com", "nancykarunditu@gmail.com", "villarieskoech139@gmail.com"];
+const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com", "nancykarunditu@gmail.com", "villarieskoech139@gmail.com", "topsha04@gmail.com"];
 const getAccountRestrictionMessage = (email: string) =>
   email.trim().toLowerCase() === "villarieskoech139@gmail.com"
     ? "Your Tradollar trading account has been frozen due to inactivity. Login and account creation are disabled. Please contact Tradollar support for assistance."
-    : email.trim().toLowerCase() === "nancykarunditu@gmail.com"
+    : (email.trim().toLowerCase() === "nancykarunditu@gmail.com" || email.trim().toLowerCase() === "topsha04@gmail.com")
     ? "Your Tradollar trading account has been frozen due to inactivity. Login and account creation are disabled. Please contact Tradollar support for assistance."
     : email.trim().toLowerCase() === "iyanohmcool@gmail.com"
     ? "Your Tradollar account is temporarily suspended pending review. Reason: non-cooperation with the Tradollar team. Please contact Tradollar support to discuss the suspension and request a review."
@@ -378,7 +378,7 @@ router.post("/request-password-reset", async (req, res) => {
       return;
     }
     if (RESTRICTED_ACCOUNT_EMAILS.includes(email)) {
-      res.status(403).json({ error: "Your Tradollar account has been suspended and access is restricted. Please contact Tradollar support for assistance." });
+      res.status(403).json({ error: getAccountRestrictionMessage(email) });
       return;
     }
     const [user] = await db.select().from(usersTable).where(sql`lower(${usersTable.email}) = ${email}`).limit(1);
@@ -421,7 +421,7 @@ router.post("/reset-password-with-otp", async (req, res) => {
       return;
     }
     if (RESTRICTED_ACCOUNT_EMAILS.includes(email)) {
-      res.status(403).json({ error: "Your Tradollar account has been suspended and access is restricted. Please contact Tradollar support for assistance." });
+      res.status(403).json({ error: getAccountRestrictionMessage(email) });
       return;
     }
     const [user] = await db.select().from(usersTable).where(sql`lower(${usersTable.email}) = ${email}`).limit(1);
