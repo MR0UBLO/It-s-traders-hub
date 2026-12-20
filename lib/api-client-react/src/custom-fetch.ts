@@ -382,6 +382,19 @@ const response = await fetch(input, {
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);
+    const apiErrorMessage =
+      errorData && typeof errorData === "object" && "error" in errorData
+        ? String((errorData as { error?: unknown }).error || "")
+        : "";
+    if (
+      response.status === 403 &&
+      apiErrorMessage.toLowerCase().includes("frozen due to inactivity") &&
+      typeof window !== "undefined"
+    ) {
+      localStorage.removeItem("bp_token");
+      localStorage.removeItem("bp_user");
+      window.location.reload();
+    }
     throw new ApiError(response, errorData, requestInfo);
   }
 
