@@ -9,9 +9,11 @@ import { sendOtpEmail } from "../lib/email.js";
 const router = Router();
 
 const EMAIL_ENABLED = false; // OTP shown on screen
-const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com"];
+const RESTRICTED_ACCOUNT_EMAILS = ["sipaainasioki@gmail.com", "rooneymuchira09@gmail.com", "levismiguel88@gmail.com", "iyanohmcool@gmail.com", "smalohmjamo@gmail.com", "nancykarunditu@gmail.com"];
 const getAccountRestrictionMessage = (email: string) =>
-  email.trim().toLowerCase() === "iyanohmcool@gmail.com"
+  email.trim().toLowerCase() === "nancykarunditu@gmail.com"
+    ? "Your Tradollar trading account has been frozen due to inactivity. Login and account creation are disabled. Please contact Tradollar support for assistance."
+    : email.trim().toLowerCase() === "iyanohmcool@gmail.com"
     ? "Your Tradollar account is temporarily suspended pending review. Reason: non-cooperation with the Tradollar team. Please contact Tradollar support to discuss the suspension and request a review."
     : "Access to Tradollar is restricted because you have not disconnected your withdrawal M-PESA P2P number from the portfolio used to make your first deposit. Please disconnect that number from the portfolio and contact support for assistance.";
 
