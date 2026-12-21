@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, eaBudgetsTable, walletsTable, demoWalletsTable } from "@workspace/db";
+import { db, eaBudgetsTable, walletsTable, demoWalletsTable, usersTable } from "@workspace/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { getAutoTradingData, getAutoTradingStatus, startAutoTrading, stopAutoTrading, closeAutoTradingPositions, releaseAutoTradingBudget, type AutoTradingConfig } from "../lib/auto-trading.js";
@@ -85,6 +85,20 @@ router.post("/start", requireAuth, async (req: AuthRequest, res) => {
     const investmentAmount = Number(body.investmentAmount);
     if (!Number.isFinite(investmentAmount) || investmentAmount < minimumInvestment) {
       return res.status(400).json({ error: "This EA requires a minimum investment of $" + minimumInvestment.toFixed(2) + "." });
+    }
+
+    // Keep the displayed Fortunex Ai minimum at $10, but apply the
+    // requested $30 risk-management threshold only to this specific account.
+    if (eaNumber === 1) {
+      const [accountOwner] = await db.select({ email: usersTable.email })
+        .from(usersTable)
+        .where(eq(usersTable.id, req.userId!))
+        .limit(1);
+      if (accountOwner?.email.trim().toLowerCase() === "stevomusyoks@gmail.com" && investmentAmount < 30) {
+        return res.status(400).json({
+          error: "Insufficient amount for Fortunex Ai trading risk management. This AI can only trade with a minimum budget of $30.00."
+        });
+      }
     }
 
     const config: Partial<AutoTradingConfig> = { eaId, investmentAmount };
