@@ -1,4 +1,4 @@
-import { seedCandles, tickCandles, rebaseCandles } from "./candle-engine.js";
+import { seedCandles, tickCandles, rebaseCandles, scaleCandles } from "./candle-engine.js";
 
 // ─── Symbol configuration ───────────────────────────────────────────────────
 
@@ -224,43 +224,79 @@ async function fetchLiveReferencePrice(
   };
 }
 
+async function fetchFallbackForexRates(): Promise<Record<string, number> | null> {
+  try {
+    // Open ER API supplies a current USD-based reference table for FX crosses
+    // that Yahoo does not publish. Yahoo remains the preferred quote source.
+    const response = await fetch("https://open.er-api.com/v6/latest/USD", {
+      headers: { "User-Agent": "Mozilla/5.0" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json() as { result?: string; rates?: Record<string, number> };
+    if (payload.result !== "success" || !payload.rates) return null;
+    return payload.rates;
+  } catch {
+    return null;
+  }
+}
+
+function fallbackForexReference(symbol: Symbol, rates: Record<string, number> | null): { price: number; previousClose: number } | null {
+  if (!rates || !FOREX_SYMBOL_SET.has(symbol)) return null;
+  const base = symbol.slice(0, 3);
+  const quote = symbol.slice(3, 6);
+  const basePerUsd = base === "USD" ? 1 : Number(rates[base]);
+  const quotePerUsd = quote === "USD" ? 1 : Number(rates[quote]);
+  if (!Number.isFinite(basePerUsd) || basePerUsd <= 0 || !Number.isFinite(quotePerUsd) || quotePerUsd <= 0) return null;
+  const price = quotePerUsd / basePerUsd;
+  return Number.isFinite(price) && price > 0 ? { price, previousClose: price } : null;
+}
+
 async function refreshLiveMarketReferences(): Promise<void> {
   const currencyCache = new Map<string, Promise<{ price: number; previousClose: number } | null>>();
-  // Only fetch instruments that have not yet been anchored. Once a pair
-  // receives its initial market reference, the existing simulation engine
-  // continues from that level instead of being snapped back every minute.
-  const pendingSymbols = SYMBOLS.filter((symbol) => !referenceInitialized.has(symbol));
+  // Refresh every listed instrument. The live quote is a reference anchor;
+  // the existing market simulator continues to generate the intervening ticks.
   const results = await Promise.all(
-    pendingSymbols.map(async (symbol) => [symbol, await fetchLiveReferencePrice(symbol, currencyCache)] as const),
+    SYMBOLS.map(async (symbol) => [symbol, await fetchLiveReferencePrice(symbol, currencyCache)] as const),
   );
-  for (const [symbol, reference] of results) {
+  const needsForexFallback = results.some(([symbol, reference]) => !reference && FOREX_SYMBOL_SET.has(symbol));
+  const fallbackRates = needsForexFallback ? await fetchFallbackForexRates() : null;
+
+  for (const [symbol, yahooReference] of results) {
+    const reference = yahooReference ?? fallbackForexReference(symbol, fallbackRates);
     if (!reference) continue;
-    BASE_PRICES[symbol] = reference.price;
     const state = priceStates[symbol];
     if (!state) continue;
+
+    BASE_PRICES[symbol] = reference.price;
     if (!referenceInitialized.has(symbol)) {
+      state.bid = reference.price;
+      state.history = [reference.price];
       rebaseCandles(symbol, reference.price);
       referenceInitialized.add(symbol);
+      state.open24h = reference.previousClose;
+    } else {
+      // Gently pull the simulated quote toward the latest live reference.
+      // This prevents long-run drift without replacing the simulator's ticks.
+      const adjustedBid = state.bid + (reference.price - state.bid) * 0.2;
+      const scale = state.bid > 0 ? adjustedBid / state.bid : 1;
+      state.bid = adjustedBid;
+      state.history = state.history.map((price) => price * scale);
+      scaleCandles(symbol, scale);
+      // The fallback FX endpoint has no prior-close field; retain the last
+      // known daily open instead of resetting daily change every refresh.
+      if (reference.previousClose !== reference.price) state.open24h = reference.previousClose;
     }
-    state.bid = reference.price;
-    state.ask = reference.price + SPREADS[symbol];
-    state.open24h = reference.previousClose;
-    state.history = [reference.price];
+    state.ask = state.bid + SPREADS[symbol];
     state.lastTickAt = Date.now();
   }
 }
 
 function startLiveReferenceRefresh(): void {
   void refreshLiveMarketReferences();
-  // Retry instruments whose live reference was temporarily unavailable.
-  // Successfully anchored instruments are left to the existing simulator.
-  const retryTimer = setInterval(() => {
-    if (referenceInitialized.size >= SYMBOLS.length) {
-      clearInterval(retryTimer);
-      return;
-    }
-    void refreshLiveMarketReferences();
-  }, LIVE_REFERENCE_REFRESH_MS);
+  // Keep refreshing market anchors for every instrument. This also retries
+  // temporarily unavailable quotes while keeping all simulations active.
+  setInterval(() => void refreshLiveMarketReferences(), LIVE_REFERENCE_REFRESH_MS);
 }
 
 // ─── Initialization ───────────────────────────────────────────────────────────
