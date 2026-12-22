@@ -380,7 +380,7 @@ export default function Deposits() {
                           ))}
                         </div>
                       </div>
-                      <Button type="submit" className="w-full h-11 bg-green-600 hover:bg-green-700 text-white font-semibold" disabled={isSending || !amount || Number(amount) < 3 || !agentNameAcknowledged}>
+                      <Button type="submit" className="w-full h-11 bg-green-600 hover:bg-green-700 text-white font-semibold" disabled={isSending || !amount || Number(amount) < 5 || !agentNameAcknowledged}>
                         {isSending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending…</> : "Continue to M-PESA prompt"}
                       </Button>
                       </>}
