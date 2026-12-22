@@ -55,6 +55,12 @@ export function seedCandles(symbol: string, basePrice: number): void {
   if (store[symbol]) return;
   store[symbol] = {};
 
+  // Reuse the same standardized market shocks across timeframes. Each
+  // timeframe scales those shocks by its square-root time horizon, so the
+  // initial chart histories share one market character instead of unrelated
+  // random paths. Live candles thereafter all consume the same tick stream.
+  const sharedMarketShocks = Array.from({ length: MAX_CANDLES - 1 }, () => normalRandom());
+
   for (const tf of TIMEFRAMES) {
     const tfMs = TIMEFRAME_MS[tf];
     const history: Candle[] = [];
@@ -62,9 +68,9 @@ export function seedCandles(symbol: string, basePrice: number): void {
     const candleVolatility = Math.min(0.004, 0.00022 * Math.sqrt(tfMs / 5_000));
 
     // Generate a stochastic price path (Brownian bridge) around the live
-    // reference. It has natural irregular swings but is anchored at both ends,
-    // so seeded history cannot drift away from the current simulated quote.
-    const increments = Array.from({ length: MAX_CANDLES - 1 }, () => normalRandom() * candleVolatility);
+    // reference using shared market shocks. The bridge ends at the current
+    // live reference so timeframe histories remain anchored to one market.
+    const increments = sharedMarketShocks.map((shock) => shock * candleVolatility);
     const cumulative: number[] = [0];
     for (const increment of increments) {
       cumulative.push(cumulative[cumulative.length - 1] + increment);

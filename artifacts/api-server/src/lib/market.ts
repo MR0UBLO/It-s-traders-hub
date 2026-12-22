@@ -116,10 +116,12 @@ const BASE_VOLATILITY: Record<Symbol, number> = Object.fromEntries(
 
 interface TrendState {
   direction: 1 | -1;
-  strength: number;       // 0.0 – 1.0
+  strength: number;
   ticksRemaining: number;
-  volMultiplier: number;  // 1.0 normal; spikes to 2-4× briefly
-  spikeCountdown: number; // ticks until next possible spike
+  volMultiplier: number;
+  spikeCountdown: number;
+  volatility: number;
+  volatilityTarget: number;
 }
 
 // ─── Price state ─────────────────────────────────────────────────────────────
@@ -166,8 +168,14 @@ function sessionVolatilityBoost(symbol: Symbol): number {
 
 // ─── Current market reference ────────────────────────────────────────────────
 
-async function fetchYahooReference(ticker: string): Promise<{ price: number; previousClose: number } | null> {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=5d&interval=1d&includePrePost=false`;
+interface LiveReference {
+  price: number;
+  previousClose: number;
+  realizedVolatility?: number;
+}
+
+async function fetchYahooReference(ticker: string): Promise<LiveReference | null> {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=5d&interval=5m&includePrePost=false`;
   try {
     const response = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },
@@ -175,13 +183,34 @@ async function fetchYahooReference(ticker: string): Promise<{ price: number; pre
     });
     if (!response.ok) return null;
     const payload = await response.json() as {
-      chart?: { result?: Array<{ meta?: { regularMarketPrice?: number; chartPreviousClose?: number } }> };
+      chart?: { result?: Array<{
+        meta?: { regularMarketPrice?: number; chartPreviousClose?: number };
+        indicators?: { quote?: Array<{ close?: Array<number | null> }> };
+      }> };
     };
-    const meta = payload.chart?.result?.[0]?.meta;
+    const result = payload.chart?.result?.[0];
+    const meta = result?.meta;
     const price = Number(meta?.regularMarketPrice);
     const previousClose = Number(meta?.chartPreviousClose);
     if (!Number.isFinite(price) || price <= 0) return null;
-    return { price, previousClose: Number.isFinite(previousClose) && previousClose > 0 ? previousClose : price };
+
+    // Estimate realized volatility from recent 5-minute log returns.
+    // Convert the observed 5-minute standard deviation to a per-second scale.
+    const closes = (result?.indicators?.quote?.[0]?.close ?? [])
+      .map(Number).filter((value) => Number.isFinite(value) && value > 0);
+    const returns = closes.slice(1).map((value, index) => Math.log(value / closes[index]));
+    let realizedVolatility: number | undefined;
+    if (returns.length >= 12) {
+      const mean = returns.reduce((sum, value) => sum + value, 0) / returns.length;
+      const variance = returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (returns.length - 1);
+      const fiveMinuteSigma = Math.sqrt(variance);
+      realizedVolatility = fiveMinuteSigma / Math.sqrt(300);
+    }
+    return {
+      price,
+      previousClose: Number.isFinite(previousClose) && previousClose > 0 ? previousClose : price,
+      ...(realizedVolatility && Number.isFinite(realizedVolatility) ? { realizedVolatility } : {}),
+    };
   } catch {
     return null;
   }
@@ -189,8 +218,8 @@ async function fetchYahooReference(ticker: string): Promise<{ price: number; pre
 
 async function fetchLiveReferencePrice(
   symbol: Symbol,
-  currencyCache: Map<string, Promise<{ price: number; previousClose: number } | null>>,
-): Promise<{ price: number; previousClose: number } | null> {
+  currencyCache: Map<string, Promise<LiveReference | null>>,
+): Promise<LiveReference | null> {
   const ticker = LIVE_REFERENCE_TICKERS[symbol] ?? (FOREX_SYMBOL_SET.has(symbol) ? `${symbol}=X` : null);
   if (ticker) {
     const direct = await fetchYahooReference(ticker);
@@ -241,7 +270,7 @@ async function fetchFallbackForexRates(): Promise<Record<string, number> | null>
   }
 }
 
-function fallbackForexReference(symbol: Symbol, rates: Record<string, number> | null): { price: number; previousClose: number } | null {
+function fallbackForexReference(symbol: Symbol, rates: Record<string, number> | null): LiveReference | null {
   if (!rates || !FOREX_SYMBOL_SET.has(symbol)) return null;
   const base = symbol.slice(0, 3);
   const quote = symbol.slice(3, 6);
@@ -269,6 +298,12 @@ async function refreshLiveMarketReferences(): Promise<void> {
     if (!state) continue;
 
     BASE_PRICES[symbol] = reference.price;
+    if (reference.realizedVolatility && reference.realizedVolatility > 0) {
+      // Smooth noisy estimates and clamp extreme provider artifacts.
+      const floor = BASE_VOLATILITY[symbol] * 0.35;
+      const ceiling = BASE_VOLATILITY[symbol] * 5;
+      trendStates[symbol].volatilityTarget = Math.max(floor, Math.min(ceiling, reference.realizedVolatility));
+    }
     if (!referenceInitialized.has(symbol)) {
       state.bid = reference.price;
       state.history = [reference.price];
@@ -310,6 +345,8 @@ function initSymbol(symbol: Symbol) {
     ticksRemaining: 50 + Math.floor(Math.random() * 150),
     volMultiplier: 1.0,
     spikeCountdown: 20 + Math.floor(Math.random() * 80),
+    volatility: BASE_VOLATILITY[symbol],
+    volatilityTarget: BASE_VOLATILITY[symbol],
   };
 
   // Pre-generate 200 historical ticks
@@ -365,7 +402,9 @@ function tickSymbol(symbol: Symbol): void {
   state.lastTickAt += elapsedTicks * SIMULATION_TICK_MS;
 
   for (let i = 0; i < elapsedTicks; i++) {
-  const vol = BASE_VOLATILITY[symbol] * sessionVolatilityBoost(symbol);
+  const volTarget = trend.volatilityTarget * sessionVolatilityBoost(symbol);
+  trend.volatility += (volTarget - trend.volatility) * 0.015;
+  const vol = trend.volatility;
 
   // Trend cycle management
   trend.ticksRemaining--;
@@ -378,14 +417,14 @@ function tickSymbol(symbol: Symbol): void {
   // Keep volatility continuous. Sudden 2–4x artificial spikes made
   // adjacent simulated ticks produce oversized candles unlike normal flow.
   trend.spikeCountdown = Math.max(1, trend.spikeCountdown - 1);
-  trend.volMultiplier = 1.0;
+  trend.volMultiplier = vol / Math.max(BASE_VOLATILITY[symbol], Number.EPSILON);
 
   // Price change = modest directional pressure + irregular market noise.
   // A small per-tick cap prevents isolated outliers while preserving the
   // gradual bullish/bearish movement and natural alternating candles.
   const trendBias = vol * trend.direction * trend.strength * 0.22;
-  const noise = vol * (Math.random() * 2 - 1) * 0.8;
-  const maxTickMove = vol * 1.1;
+  const noise = vol * (Math.sqrt(-2 * Math.log(Math.max(Math.random(), Number.EPSILON))) * Math.cos(2 * Math.PI * Math.random())) * 0.55;
+  const maxTickMove = vol * 2.0;
   const totalChange = state.bid * Math.max(-maxTickMove, Math.min(maxTickMove, trendBias + noise));
 
   const minPrice = BASE_PRICES[symbol] * 0.6;
