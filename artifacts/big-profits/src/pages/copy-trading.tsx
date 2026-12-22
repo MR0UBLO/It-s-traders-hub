@@ -288,10 +288,6 @@ export default function CopyTrading() {
           )}
         </AnimatePresence>
 
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>Showing <span className="font-semibold text-foreground">{filtered.length}</span> experts</span>
-
-        </div>
       </div>
 
       {/* Grid */}
