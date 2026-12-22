@@ -402,7 +402,9 @@ function tickSymbol(symbol: Symbol): void {
   state.lastTickAt += elapsedTicks * SIMULATION_TICK_MS;
 
   for (let i = 0; i < elapsedTicks; i++) {
-  const volTarget = trend.volatilityTarget * sessionVolatilityBoost(symbol);\n  trend.volatility += (volTarget - trend.volatility) * 0.015;\n  const vol = trend.volatility;
+  const volTarget = trend.volatilityTarget * sessionVolatilityBoost(symbol);
+  trend.volatility += (volTarget - trend.volatility) * 0.015;
+  const vol = trend.volatility;
 
   // Trend cycle management
   trend.ticksRemaining--;
