@@ -320,7 +320,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const [location] = useLocation();
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-transparent backdrop-blur-none border-t-0 safe-bottom">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0d12]/98 backdrop-blur-xl border-t border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.35)] safe-bottom">
       <div className="flex items-end justify-around h-16 px-2">
         {MOBILE_PRIMARY.map((item) => {
           const Icon = item.icon;
