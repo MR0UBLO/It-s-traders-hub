@@ -23,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowUp, ArrowDown, X, History, Layers, TrendingUp, TrendingDown,
   Maximize2, ChevronDown, BarChart3, Trophy, AlertTriangle, Clock,
-  MousePointer2, Pencil, Minus, Square, Trash2,
+  MousePointer2, Pencil, Minus, Square, Trash2, Search,
 } from "lucide-react";
 import {
   createChart, IChartApi, ISeriesApi, ColorType,
@@ -912,6 +912,8 @@ const [timeLeft, setTimeLeft] = useState<Record<number, number>>({});
   const [tradeDuration, setTradeDuration] = useState("5");
   const [activeTab, setActiveTab] = useState<"positions" | "history" | "analytics">("positions");
   const [symbolMenuOpen,    setSymbolMenuOpen]    = useState(false);
+  const [symbolSearch, setSymbolSearch] = useState("");
+  const [symbolCategory, setSymbolCategory] = useState<"All" | "Crypto" | "Commodities" | "Forex">("All");
   const [indicatorMenuOpen, setIndicatorMenuOpen] = useState(false);
   const [isFullscreen,      setIsFullscreen]      = useState(false);
   const [indicators, setIndicators] = useState<Record<IndicatorKey, boolean>>({
@@ -1114,30 +1116,134 @@ useEffect(() => {
               {/* Symbol picker */}
               <div className="relative">
                 <button
-                  onClick={() => setSymbolMenuOpen(!symbolMenuOpen)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#101319] border border-[#292f39] text-sm font-bold hover:bg-[#191e26] transition-colors"
-                  style={{ color: SYMBOL_COLORS[symbol] || "#fff" }}
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={symbolMenuOpen}
+                  onClick={() => { setSymbolMenuOpen((open) => !open); setSymbolSearch(""); setSymbolCategory("All"); }}
+                  className="group flex items-center gap-2 rounded-xl border border-[#292f39] bg-[#101319] px-3 py-2 text-sm font-bold text-white shadow-sm transition-all hover:border-primary/50 hover:bg-[#191e26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
-                  {symbol} <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] text-[10px] font-black tracking-tight" style={{ color: SYMBOL_COLORS[symbol] || "#fff" }}>
+                    {symbol.slice(0, 3)}
+                  </span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span className="text-[13px] text-white">{symbol}</span>
+                    <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-500">Market</span>
+                  </span>
+                  <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${symbolMenuOpen ? "rotate-180" : ""}`} />
                 </button>
                 <AnimatePresence>
                   {symbolMenuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -4, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.97 }}
-                      className="absolute top-full left-0 mt-2 z-[100] w-[min(220px,calc(100vw-2rem))] max-h-[min(70vh,420px)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-[#111318] p-2 shadow-2xl shadow-black/50 ring-1 ring-white/5"
-                    >
-                      {Object.entries(SYMBOL_GROUPS).map(([group, syms]) => (
-                        <div key={group} className="mb-3 last:mb-0">
-                          <p className="text-[10px] text-gray-400 uppercase tracking-widest px-2 py-1 mb-1">{group}</p>
-                          {syms.filter((s) => ALL_SYMBOLS.includes(s)).map((s) => (
-                            <button key={s} onClick={() => { setSymbol(s); setSymbolMenuOpen(false); }}
-                              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold leading-5 whitespace-nowrap transition-colors hover:bg-white/10 ${symbol === s ? "bg-white/10 ring-1 ring-white/10" : ""}`}
-                              style={{ color: SYMBOL_COLORS[s] || "inherit" }}
-                            >{s}</button>
-                          ))}
+                    <>
+                      <motion.button
+                        type="button"
+                        aria-label="Close market selector"
+                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                        onClick={() => setSymbolMenuOpen(false)}
+                        className="fixed inset-0 z-[90] cursor-default bg-black/65 sm:hidden"
+                      />
+                      <motion.div
+                        role="dialog"
+                        aria-label="Choose trading market"
+                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                        transition={{ duration: 0.16 }}
+                        className="fixed inset-x-0 bottom-0 z-[100] flex max-h-[82dvh] flex-col overflow-hidden rounded-t-2xl border border-[#303744] bg-[#0d1118] shadow-2xl shadow-black/60 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[min(390px,calc(100vw-2rem))] sm:max-h-[min(72vh,560px)] sm:rounded-2xl"
+                      >
+                        <div className="flex items-center justify-between border-b border-[#202733] px-4 pb-3 pt-4 sm:px-4">
+                          <div>
+                            <p className="text-sm font-bold text-white">Select market</p>
+                            <p className="mt-0.5 text-[11px] text-slate-500">Choose an instrument to open its chart</p>
+                          </div>
+                          <button type="button" onClick={() => setSymbolMenuOpen(false)} aria-label="Close market selector"
+                            className="rounded-lg border border-[#29313d] bg-[#151b24] p-2 text-slate-400 transition-colors hover:bg-[#202936] hover:text-white">
+                            <X className="h-4 w-4" />
+                          </button>
                         </div>
-                      ))}
-                    </motion.div>
+
+                        <div className="border-b border-[#202733] px-3 py-3">
+                          <div className="relative">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                            <input
+                              type="search"
+                              value={symbolSearch}
+                              onChange={(event) => setSymbolSearch(event.target.value.toUpperCase())}
+                              placeholder="Search symbol (e.g. EURUSD)"
+                              aria-label="Search markets"
+                              className="h-11 w-full rounded-xl border border-[#29313d] bg-[#080c12] pl-9 pr-3 text-sm font-medium text-white outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-primary/60 focus:ring-2 focus:ring-primary/10"
+                            />
+                          </div>
+                          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Market categories">
+                            {(["All", "Forex", "Crypto", "Commodities"] as const).map((category) => (
+                              <button key={category} type="button" role="tab" aria-selected={symbolCategory === category}
+                                onClick={() => setSymbolCategory(category)}
+                                className={`shrink-0 rounded-lg border px-3 py-2 text-[11px] font-bold transition-colors ${symbolCategory === category ? "border-primary/40 bg-primary/15 text-primary" : "border-[#252d38] bg-[#121821] text-slate-400 hover:border-[#3a4655] hover:text-slate-200"}`}>
+                                {category}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2" style={{ WebkitOverflowScrolling: "touch" }}>
+                          {Object.entries(SYMBOL_GROUPS)
+                            .filter(([group]) => symbolCategory === "All" || symbolCategory === group)
+                            .map(([group, syms]) => {
+                              const matches = syms.filter((s) => ALL_SYMBOLS.includes(s) && s.includes(symbolSearch.trim()));
+                              if (!matches.length) return null;
+                              return (
+                                <section key={group} className="mb-3 last:mb-0">
+                                  <div className="sticky top-0 z-10 flex items-center justify-between bg-[#0d1118]/95 px-2 py-2 backdrop-blur">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{group}</p>
+                                    <span className="text-[10px] tabular-nums text-slate-600">{matches.length} markets</span>
+                                  </div>
+                                  <div className="space-y-1">
+                                    {matches.map((s) => {
+                                      const quote = prices?.find((price: any) => price.symbol === s);
+                                      const change = quote?.changePercent24h;
+                                      const isSelected = symbol === s;
+                                      const marketColor = SYMBOL_COLORS[s] || "#cbd5e1";
+                                      const description = group === "Crypto" ? (s === "BTCUSD" ? "Bitcoin / US Dollar" : "Ethereum / US Dollar") : group === "Commodities" ? "Gold / US Dollar" : "Forex currency pair";
+                                      return (
+                                        <button key={s} type="button" onClick={() => { setSymbol(s); setSymbolMenuOpen(false); setSymbolSearch(""); }}
+                                          aria-current={isSelected ? "true" : undefined}
+                                          className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${isSelected ? "border-primary/35 bg-primary/[0.10] shadow-sm shadow-primary/5" : "border-transparent bg-transparent hover:border-[#29313d] hover:bg-[#151c26]"}`}>
+                                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#171e28] text-[10px] font-black tracking-tight" style={{ color: marketColor }}>
+                                            {s.slice(0, 3)}
+                                          </span>
+                                          <span className="min-w-0 flex-1">
+                                            <span className="block text-[13px] font-bold tracking-wide text-slate-100">{s}</span>
+                                            <span className="mt-0.5 block truncate text-[10px] text-slate-500">{description}</span>
+                                          </span>
+                                          <span className="shrink-0 text-right">
+                                            {quote ? <span className="block font-mono text-[11px] font-semibold tabular-nums text-slate-300">{n(quote.bid).toLocaleString("en", { minimumFractionDigits: dp(s), maximumFractionDigits: dp(s) })}</span> : <span className="block text-[10px] text-slate-600">—</span>}
+                                            {change !== undefined && change !== null && (
+                                              <span className={`mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-semibold tabular-nums ${n(change) >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                                                {n(change) >= 0 ? <ArrowUp className="h-2.5 w-2.5" /> : <ArrowDown className="h-2.5 w-2.5" />}
+                                                {Math.abs(n(change)).toFixed(2)}%
+                                              </span>
+                                            )}
+                                          </span>
+                                          {isSelected && <span className="ml-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_8px_currentColor]" />}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </section>
+                              );
+                            })}
+                          {!Object.entries(SYMBOL_GROUPS).some(([group, syms]) => (symbolCategory === "All" || symbolCategory === group) && syms.some((s) => ALL_SYMBOLS.includes(s) && s.includes(symbolSearch.trim()))) && (
+                            <div className="px-4 py-10 text-center">
+                              <Search className="mx-auto mb-2 h-5 w-5 text-slate-600" />
+                              <p className="text-sm font-semibold text-slate-300">No markets found</p>
+                              <p className="mt-1 text-xs text-slate-500">Try another symbol or category.</p>
+                            </div>
+                          )}
+                        </div>
+                        <div className="border-t border-[#202733] px-4 py-2.5 text-center">
+                          <p className="text-[10px] text-slate-600">Market prices update automatically</p>
+                        </div>
+                      </motion.div>
+                    </>
                   )}
                 </AnimatePresence>
               </div>
