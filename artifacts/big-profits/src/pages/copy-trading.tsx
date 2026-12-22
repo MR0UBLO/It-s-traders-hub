@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { AIAvatar } from "@/components/ai-avatar";
 
 /* ─── TRADER DATA ─────────────────────────────────────────────────── */
 const FIRST_NAMES = ["James","John","Peter","David","Michael","Joseph","Samuel","Daniel","Stephen","Benjamin","Anthony","Charles","Paul","Patrick","Francis","Eric","Kevin","Alex","Brian","Dennis","Felix","Gilbert","Henry","Isaac","Kenneth","Leonard","Martin","Nathan","Oliver","Philip","Richard","Simon","Thomas","Victor","William","Alfred","Edward","Emmanuel","George","Bernard","Mary","Grace","Faith","Hope","Mercy","Anne","Jane","Sarah","Esther","Ruth","Lydia","Rebecca","Elizabeth","Catherine","Margaret","Agnes","Alice","Betty","Caroline","Diana","Florence","Gloria","Hannah","Irene","Janet","Karen","Lucy","Nancy","Patricia","Rachel","Sandra","Susan","Teresa","Wanjiku","Achieng","Chebet","Auma","Njeri","Wambui","Muthoni","Wangari","Amina","Zawadi"];
@@ -165,7 +166,7 @@ function TraderCard({ trader, onCopy, isFav, onToggleFav }: { trader: typeof TRA
     <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.2 }} className="glass-card rounded-2xl p-5 flex flex-col gap-4 group border border-transparent hover:border-primary/20 transition-all">
       {/* Top row */}
       <div className="flex items-start gap-3">
-        <div className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold text-white flex-shrink-0" style={{ backgroundColor: trader.avatarColor }}>{trader.initials}</div>
+        <AIAvatar index={trader.id - 1} className="h-12 w-12 shrink-0 rounded-xl" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <p className="font-bold text-sm truncate">{trader.name}</p>
