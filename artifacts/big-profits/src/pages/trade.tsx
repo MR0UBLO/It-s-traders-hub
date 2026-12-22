@@ -974,6 +974,7 @@ const [timeLeft, setTimeLeft] = useState<Record<number, number>>({});
   });
   const chartWrapRef = useRef<HTMLDivElement>(null);
 const previousOpenTrades = useRef<any[]>([]);
+const pendingClosedTrades = useRef<Map<number, any>>(new Map());
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -1084,27 +1085,32 @@ const handleClose = (id: number) => {
   (openTrades ?? []).forEach((t: any) => handleClose(t.id));
 
 useEffect(() => {
-  // Detect trades that have just closed
-  previousOpenTrades.current.forEach((oldTrade: any) => {
-    const stillOpen = openTrades?.some((t: any) => t.id === oldTrade.id);
+  // The open-trades query can update before the history query. Keep closed
+  // positions pending until the backend returns their final P/L value.
+  const pending = pendingClosedTrades.current;
+  (previousOpenTrades.current ?? []).forEach((oldTrade: any) => {
+    const stillOpen = (openTrades ?? []).some((trade: any) => trade.id === oldTrade.id);
+    if (!stillOpen) pending.set(oldTrade.id, oldTrade);
+  });
 
-    if (!stillOpen) {
-      const closedTrade = (allTrades ?? []).find(
-        (t: any) => t.id === oldTrade.id && t.status === "closed"
-      );
+  (allTrades ?? []).forEach((closedTrade: any) => {
+    if (closedTrade.status !== "closed" || closedTrade.profitLoss == null) return;
+    const oldTrade = pending.get(closedTrade.id);
+    if (!oldTrade) return;
 
-      const profit = Number(closedTrade?.profitLoss ?? 0);
+    const profit = Number(closedTrade.profitLoss);
+    if (!Number.isFinite(profit)) return;
 
-      toast({
-        title: "✅ Trade Closed",
-        description: `${oldTrade.symbol} • ${
-          profit >= 0 ? "+" : "-"
-        }$${Math.abs(profit).toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })} USD`,
-      });
-    }
+    toast({
+      title: "✅ Trade Closed",
+      description: `${closedTrade.symbol || oldTrade.symbol} • ${
+        profit >= 0 ? "+" : "-"
+      }$${Math.abs(profit).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })} USD`,
+    });
+    pending.delete(closedTrade.id);
   });
 
   previousOpenTrades.current = openTrades ?? [];
@@ -1116,16 +1122,12 @@ useEffect(() => {
 
   const updateCountdown = () => {
     const now = Date.now();
-
     const remaining: Record<number, number> = {};
 
     openTrades.forEach((trade: any) => {
-      // Use the server's authoritative expiry timestamp so the popup and
-      // open-position countdown stay aligned with backend settlement.
       const expiry = trade.expiryTime
         ? new Date(trade.expiryTime).getTime()
         : new Date(trade.createdAt).getTime() + Number(trade.duration || 0) * 1000;
-
       remaining[trade.id] = Math.max(0, Math.ceil((expiry - now) / 1000));
     });
 
@@ -1133,9 +1135,7 @@ useEffect(() => {
   };
 
   updateCountdown();
-
   const timer = setInterval(updateCountdown, 1000);
-
   return () => clearInterval(timer);
 }, [openTrades, allTrades, toast]);
   /* Fullscreen */
