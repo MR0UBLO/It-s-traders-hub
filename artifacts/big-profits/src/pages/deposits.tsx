@@ -98,7 +98,7 @@ function MethodCard({ m, selected, onClick }: { m: PayMethod; selected: boolean;
       </div>
       <div className="text-[9px] text-muted-foreground space-y-0.5 pl-0.5">
         <p>Fee: {m.fee} · {m.time}</p>
-        <p>Min: {m.min} {m.currency}</p>
+        {m.id !== "mpesa" && <p>Min: {m.min} {m.currency}</p>}
       </div>
     </button>
   );
