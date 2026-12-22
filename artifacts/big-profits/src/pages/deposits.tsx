@@ -86,7 +86,14 @@ function MethodCard({ m, selected, onClick }: { m: PayMethod; selected: boolean;
   return (
     <button onClick={onClick} className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-all ${selected ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/40"}`}>
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-white flex-shrink-0" style={{ backgroundColor: m.color }}>{m.logo}</div>
+        <div
+          className={m.id === "mpesa"
+            ? "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-emerald-200/60 bg-gradient-to-br from-emerald-300 via-green-600 to-emerald-950 text-2xl font-black text-white shadow-[0_4px_16px_rgba(16,185,129,0.35)] ring-2 ring-emerald-500/15"
+            : "w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-white flex-shrink-0"}
+          style={m.id === "mpesa" ? undefined : { backgroundColor: m.color }}
+        >
+          {m.id === "mpesa" ? <span className="drop-shadow-md">M</span> : m.logo}
+        </div>
         <p className="text-xs font-semibold leading-tight">{m.label}</p>
       </div>
       <div className="text-[9px] text-muted-foreground space-y-0.5 pl-0.5">
