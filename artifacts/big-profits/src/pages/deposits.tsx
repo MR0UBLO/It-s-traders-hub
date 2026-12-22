@@ -364,7 +364,7 @@ export default function Deposits() {
                             <p className="text-xs text-muted-foreground">You deposit <span className="font-semibold text-foreground">${(Number(amount)||0).toFixed(2)} USD</span></p><p className="text-xs text-muted-foreground">STK amount <span className="font-semibold text-foreground">KES {(Number(amount) * USD_RATE).toLocaleString()}</span></p><p className="text-[10px] text-muted-foreground">Rate: $1 = {USD_RATE} KES · Platform fee: $0.00</p>
                           </div>
                         )}
-                        {(!amount || Number(amount) < 3) && (
+                        {(amount.trim() !== "" && Number(amount) > 0 && Number(amount) < 3) && (
                           <p className="text-[10px] text-yellow-400">Minimum: $3 USD (KES {(3 * USD_RATE).toLocaleString()})</p>
                         )}
                         <div className="grid grid-cols-3 gap-1.5 pt-1">
