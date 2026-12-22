@@ -247,11 +247,11 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
         horzLines: { color: "rgba(255,255,255,0.04)" },
       },
       rightPriceScale: {
-        borderColor: "rgba(255,255,255,0.08)",
+        borderColor: "#000000",
         scaleMargins: { top: 0.08, bottom: 0.08 },
       },
       timeScale: {
-        borderColor: "rgba(255,255,255,0.08)",
+        borderColor: "#000000",
         timeVisible: true, secondsVisible: true,
         tickMarkFormatter: (time) => formatChartTime(time),
       },
@@ -309,9 +309,9 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
     const vc = createChart(volContainerRef.current, {
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#9ca3af", fontSize: 10 },
       grid: { vertLines: { color: "rgba(255,255,255,0.03)" }, horzLines: { color: "rgba(255,255,255,0.03)" } },
-      rightPriceScale: { borderColor: "rgba(255,255,255,0.06)", scaleMargins: { top: 0.1, bottom: 0 } },
+      rightPriceScale: { borderColor: "#000000", scaleMargins: { top: 0.1, bottom: 0 } },
       timeScale: {
-        borderColor: "rgba(255,255,255,0.06)",
+        borderColor: "#000000",
         timeVisible: true,
         secondsVisible: true,
         tickMarkFormatter: (time) => formatChartTime(time),
@@ -670,7 +670,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Drawing tools menu */}
-      <div className="relative flex items-center gap-2 px-3 py-2 border-b border-[#20242c] bg-[#090b0f] shrink-0">
+      <div className="relative flex items-center gap-2 px-3 py-2 border-b border-[#000000] bg-[#090b0f] shrink-0">
         <div className="relative">
           <button type="button" aria-label="Drawings" aria-expanded={drawingMenuOpen}
             onClick={() => setDrawingMenuOpen(open => !open)}
@@ -719,7 +719,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
         </span>
       </div>
             {/* OHLC bar */}
-      <div className="flex items-center gap-3 px-3 pt-2 pb-1 text-[11px] font-mono flex-wrap gap-y-1 border-b border-[#20242c] bg-[#090b0f]">
+      <div className="flex items-center gap-3 px-3 pt-2 pb-1 text-[11px] font-mono flex-wrap gap-y-1 border-b border-[#000000] bg-[#090b0f]">
         {ohlc ? (
           <>
             <span className="text-slate-400">O <span className="text-slate-200">{fmt(ohlc.o, decimals)}</span></span>
@@ -879,8 +879,8 @@ function PnlAnalytics({ trades }: { trades: any[] }) {
     const chart = createChart(containerRef.current, {
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#9ca3af", fontSize: 10 },
       grid: { vertLines: { color: "rgba(255,255,255,0.03)" }, horzLines: { color: "rgba(255,255,255,0.03)" } },
-      rightPriceScale: { borderColor: "rgba(255,255,255,0.06)" },
-      timeScale: { borderColor: "rgba(255,255,255,0.06)", timeVisible: true },
+      rightPriceScale: { borderColor: "#000000" },
+      timeScale: { borderColor: "#000000", timeVisible: true },
       crosshair: { mode: 1 }, handleScroll: true, handleScale: true,
     });
     console.log(
@@ -1159,11 +1159,11 @@ useEffect(() => {
           <motion.div
             ref={chartWrapRef}
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="glass-card rounded-2xl overflow-visible flex flex-col"
+            className="glass-card rounded-2xl overflow-visible flex flex-col" style={{ borderColor: "#000000" }}
             style={{ minHeight: 520 }}
           >
             {/* Chart toolbar */}
-            <div className="flex items-center gap-2 px-3 py-2 border-b border-[#20242c] bg-[#090b0f] flex-wrap gap-y-2 shrink-0">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-[#000000] bg-[#090b0f] flex-wrap gap-y-2 shrink-0">
 
               {/* Symbol picker */}
               <div className="relative">
@@ -1202,7 +1202,7 @@ useEffect(() => {
                         transition={{ duration: 0.16 }}
                         className="fixed inset-x-0 bottom-0 z-[100] flex max-h-[82dvh] flex-col overflow-hidden rounded-t-2xl border border-[#303744] bg-[#0d1118] shadow-2xl shadow-black/60 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[min(390px,calc(100vw-2rem))] sm:max-h-[min(72vh,560px)] sm:rounded-2xl"
                       >
-                        <div className="flex items-center justify-between border-b border-[#202733] px-4 pb-3 pt-4 sm:px-4">
+                        <div className="flex items-center justify-between border-b border-[#000000] px-4 pb-3 pt-4 sm:px-4">
                           <div>
                             <p className="text-sm font-bold text-white">Select market</p>
                             <p className="mt-0.5 text-[11px] text-slate-500">Choose an instrument to open its chart</p>
@@ -1213,7 +1213,7 @@ useEffect(() => {
                           </button>
                         </div>
 
-                        <div className="border-b border-[#202733] px-3 py-3">
+                        <div className="border-b border-[#000000] px-3 py-3">
                           <div className="relative">
                             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                             <input
@@ -1291,7 +1291,7 @@ useEffect(() => {
                             </div>
                           )}
                         </div>
-                        <div className="border-t border-[#202733] px-4 py-2.5 text-center">
+                        <div className="border-t border-[#000000] px-4 py-2.5 text-center">
                           <p className="text-[10px] text-slate-600">Market prices update automatically</p>
                         </div>
                       </motion.div>
