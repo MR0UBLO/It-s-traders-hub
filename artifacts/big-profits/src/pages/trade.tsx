@@ -670,7 +670,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Drawing tools menu */}
-      <div className="relative flex items-center gap-2 px-3 py-2 border-b border-[#000000] bg-[#090b0f] shrink-0">
+      <div className={`relative flex items-center ${isFullscreen ? "gap-1 px-2 py-1" : "gap-2 px-3 py-2"} border-b border-[#000000] bg-[#090b0f] shrink-0`}>
         <div className="relative">
           <button type="button" aria-label="Drawings" aria-expanded={drawingMenuOpen}
             onClick={() => setDrawingMenuOpen(open => !open)}
@@ -719,7 +719,7 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
         </span>
       </div>
             {/* OHLC bar */}
-      <div className="flex items-center gap-3 px-3 pt-2 pb-1 text-[11px] font-mono flex-wrap gap-y-1 border-b border-[#000000] bg-[#090b0f]">
+      <div className={`flex items-center ${isFullscreen ? "gap-2 px-2 pt-1 pb-1" : "gap-3 px-3 pt-2 pb-1"} text-[11px] font-mono flex-wrap gap-y-1 border-b border-[#000000] bg-[#090b0f]`}>
         {ohlc ? (
           <>
             <span className="text-slate-400">O <span className="text-slate-200">{fmt(ohlc.o, decimals)}</span></span>
@@ -1159,11 +1159,11 @@ useEffect(() => {
           <motion.div
             ref={chartWrapRef}
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="glass-card rounded-2xl overflow-visible flex flex-col" style={{ borderColor: "#000000" }}
-            style={{ minHeight: 520 }}
+            className="glass-card rounded-2xl overflow-visible flex flex-col"
+            style={{ borderColor: "#000000", minHeight: 520 }}
           >
             {/* Chart toolbar */}
-            <div className="flex items-center gap-2 px-3 py-2 border-b border-[#000000] bg-[#090b0f] flex-wrap gap-y-2 shrink-0">
+            <div className={`flex items-center ${isFullscreen ? "gap-1 px-2 py-1 gap-y-1" : "gap-2 px-3 py-2 gap-y-2"} border-b border-[#000000] bg-[#090b0f] flex-wrap shrink-0`}>
 
               {/* Symbol picker */}
               <div className="relative">
