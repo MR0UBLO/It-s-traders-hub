@@ -196,9 +196,10 @@ interface TvChartProps {
   symbol: string;
   timeframe: string;
   indicators: Record<IndicatorKey, boolean>;
+  isFullscreen: boolean;
 }
 
-function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
+function TvChart({ symbol, timeframe, indicators, isFullscreen }: TvChartProps) {
   const containerRef    = useRef<HTMLDivElement>(null);
   const volContainerRef = useRef<HTMLDivElement>(null);
 
@@ -1377,7 +1378,7 @@ useEffect(() => {
 
             {/* The chart */}
             <div className="flex-1" style={{ minHeight: 0 }}>
-              <TvChart symbol={symbol} timeframe={timeframe} indicators={indicators} />
+              <TvChart symbol={symbol} timeframe={timeframe} indicators={indicators} isFullscreen={isFullscreen} />
             </div>
           </motion.div>
 
