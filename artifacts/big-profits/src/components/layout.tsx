@@ -320,7 +320,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const [location] = useLocation();
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-sidebar/95 backdrop-blur-md border-t border-border safe-bottom">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-transparent backdrop-blur-none border-t-0 safe-bottom">
       <div className="flex items-end justify-around h-16 px-2">
         {MOBILE_PRIMARY.map((item) => {
           const Icon = item.icon;
@@ -660,7 +660,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <AppHeader onMenuToggle={toggleSidebar} />
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden pb-[calc(5rem+env(safe-area-inset-bottom)+1rem)] md:pb-0">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           <motion.div
             key={location}
             initial={{ opacity: 0, y: 6 }}
