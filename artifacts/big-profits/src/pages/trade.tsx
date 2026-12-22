@@ -319,6 +319,15 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
       crosshair: { mode: 1 }, handleScroll: true, handleScale: false,
     });
     const vs = vc.addSeries(HistogramSeries, { color: "#3b82f680", priceFormat: { type: "volume" } });
+    // If Volume is enabled after the main chart has loaded, populate its full
+    // candle history immediately instead of showing only future live bars.
+    if (lastCandlesRef.current.length) {
+      vs.setData(lastCandlesRef.current.map((c) => ({
+        time: Math.floor(c.time / 1000) as Time,
+        value: c.volume,
+        color: c.close >= c.open ? "#22c55e40" : "#ef444440",
+      })));
+    }
     volChartRef.current = vc; volSeriesRef.current = vs;
     const ro = new ResizeObserver(() => {
       if (volContainerRef.current) vc.applyOptions({ width: volContainerRef.current.clientWidth, height: volContainerRef.current.clientHeight });
@@ -960,7 +969,7 @@ const [timeLeft, setTimeLeft] = useState<Record<number, number>>({});
   const [indicatorMenuOpen, setIndicatorMenuOpen] = useState(false);
   const [isFullscreen,      setIsFullscreen]      = useState(false);
   const [indicators, setIndicators] = useState<Record<IndicatorKey, boolean>>({
-    ema9: false, ema21: false, sma50: false, sma200: false, volume: true,
+    ema9: false, ema21: false, sma50: false, sma200: false, volume: false,
   });
   const chartWrapRef = useRef<HTMLDivElement>(null);
 const previousOpenTrades = useRef<any[]>([]);
