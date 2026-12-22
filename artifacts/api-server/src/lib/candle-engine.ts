@@ -111,6 +111,25 @@ export function rebaseCandles(symbol: string, basePrice: number): void {
   seedCandles(symbol, basePrice);
 }
 
+// Apply a proportional live-reference adjustment without discarding the
+// existing simulated candle history or changing its candle structure.
+export function scaleCandles(symbol: string, factor: number): void {
+  if (!Number.isFinite(factor) || factor <= 0) return;
+  const timeframes = store[symbol];
+  if (!timeframes) return;
+  for (const state of Object.values(timeframes)) {
+    const scale = (candle: Candle) => ({
+      ...candle,
+      open: candle.open * factor,
+      high: candle.high * factor,
+      low: candle.low * factor,
+      close: candle.close * factor,
+    });
+    state.history = state.history.map(scale);
+    state.current = scale(state.current);
+  }
+}
+
 export function tickCandles(symbol: string, price: number): void {
   if (!store[symbol]) return;
 
