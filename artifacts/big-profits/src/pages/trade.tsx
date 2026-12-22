@@ -1016,8 +1016,16 @@ const previousOpenTrades = useRef<any[]>([]);
 };
 
     createTrade.mutate({ data: payload }, {
-      onSuccess: () => {
-        toast({ title: "✓ Trade opened", description: `${direction.toUpperCase()} ${symbol} — $${numAmt.toLocaleString()} USD` });
+      onSuccess: (createdTrade: any) => {
+        // Add the server-created position immediately so its floating popup
+        // appears without waiting for the next background polling interval.
+        queryClient.setQueryData(
+          getGetOpenTradesQueryKey({ account: mode }),
+          (current: any) => [
+            createdTrade,
+            ...(Array.isArray(current) ? current.filter((trade: any) => trade.id !== createdTrade?.id) : []),
+          ],
+        );
         queryClient.invalidateQueries({ queryKey: getGetOpenTradesQueryKey({ account: mode }) });
         queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey({ account: mode }) });
         queryClient.invalidateQueries({ queryKey: getGetTradesQueryKey({ account: mode }) });
@@ -1112,13 +1120,13 @@ useEffect(() => {
     const remaining: Record<number, number> = {};
 
     openTrades.forEach((trade: any) => {
-      const start = new Date(trade.createdAt).getTime();
-      const duration = Number(trade.duration || 0) * 1000;
+      // Use the server's authoritative expiry timestamp so the popup and
+      // open-position countdown stay aligned with backend settlement.
+      const expiry = trade.expiryTime
+        ? new Date(trade.expiryTime).getTime()
+        : new Date(trade.createdAt).getTime() + Number(trade.duration || 0) * 1000;
 
-      remaining[trade.id] = Math.max(
-        0,
-        Math.ceil((start + duration - now) / 1000)
-      );
+      remaining[trade.id] = Math.max(0, Math.ceil((expiry - now) / 1000));
     });
 
     setTimeLeft(remaining);
@@ -1705,6 +1713,57 @@ ${n(pl).toLocaleString("en-US", {
             <PnlAnalytics trades={closedTrades as any[]} />
           )}
         </motion.div>
+      </div>
+
+      {/* Floating manual-trade notification. It overlays the page without
+          changing chart layout and disappears as soon as the server settles
+          the position and it is removed from openTrades. */}
+      <div className="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-[150] flex justify-center px-3">
+        <AnimatePresence initial={false}>
+          {(openTrades ?? []).length > 0 && (
+            <motion.div
+              key="active-manual-trade-popups"
+              initial={{ opacity: 0, y: -18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              role="status"
+              aria-live="polite"
+              className="w-full max-w-[620px] overflow-hidden rounded-xl border border-white/10 bg-[#101216]/95 shadow-2xl shadow-black/40 backdrop-blur-xl"
+            >
+              {(openTrades as any[]).slice(0, 4).map((trade: any) => {
+                const seconds = timeLeft[trade.id] ?? Math.max(
+                  0,
+                  Math.ceil(((trade.expiryTime ? new Date(trade.expiryTime).getTime() : new Date(trade.createdAt).getTime() + Number(trade.duration || 0) * 1000) - Date.now()) / 1000)
+                );
+                const durationSeconds = Math.max(1, Number(trade.duration || 1));
+                const progress = Math.min(100, Math.max(0, ((durationSeconds - seconds) / durationSeconds) * 100));
+                const isBuy = trade.direction === "buy";
+                return (
+                  <div key={trade.id} className="border-b border-white/[0.07] px-4 py-3 last:border-b-0 sm:px-5">
+                    <div className="flex items-center gap-2 text-sm font-bold text-white">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">✓</span>
+                      <span>Trade opened</span>
+                      <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold ${isBuy ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}`}>
+                        {isBuy ? "BUY" : "SELL"}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-slate-300">
+                      <span className="font-semibold">{trade.symbol} — ${n(trade.amount).toFixed(2)} USD</span>
+                      <span className="font-mono font-bold tabular-nums text-white">{seconds}s remaining</span>
+                    </div>
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                      <motion.div className={`h-full rounded-full ${isBuy ? "bg-emerald-500" : "bg-red-500"}`} animate={{ width: `${progress}%` }} transition={{ duration: 0.35, ease: "linear" }} />
+                    </div>
+                  </div>
+                );
+              })}
+              {(openTrades as any[]).length > 4 && (
+                <p className="px-4 py-2 text-center text-xs text-slate-400">+ {(openTrades as any[]).length - 4} more active trades</p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
