@@ -214,6 +214,9 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
   const lastCandlesRef   = useRef<RawCandle[]>([]);
   const seededRef        = useRef(false);
   const pollingRef       = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Keep late responses from a previous pair/timeframe out of the new chart.
+  const activeChartKeyRef = useRef("");
+  const activeRequestRef = useRef<AbortController | null>(null);
 
   const [ohlc, setOhlc]         = useState<{ o: number; h: number; l: number; c: number } | null>(null);
   const [, setDrawingRenderTick] = useState(0);
@@ -345,25 +348,35 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
 
   /* Fetch candles and live price, update chart incrementally */
   const fetchAndUpdate = useCallback(async () => {
-  console.log("fetchAndUpdate running", symbol, timeframe);
+    const requestKey = symbol + ":" + timeframe;
+    if (activeChartKeyRef.current !== requestKey || activeRequestRef.current) return;
 
-  try {
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
+
+    try {
       const [candleRes, priceRes] = await Promise.all([
-  fetch(
-    `${import.meta.env.VITE_API_URL}/market/candles/${symbol}/${timeframe}?limit=200`
-  ),
-  fetch(
-    `${import.meta.env.VITE_API_URL}/market/prices`
-  ),
-]);
-      if (!candleRes.ok || !priceRes.ok) return;
+        fetch(import.meta.env.VITE_API_URL + "/market/candles/" + symbol + "/" + timeframe + "?limit=200", { signal: controller.signal, cache: "no-store" }),
+        fetch(import.meta.env.VITE_API_URL + "/market/prices", { signal: controller.signal, cache: "no-store" }),
+      ]);
 
-      const candles: RawCandle[] = await candleRes.json();
-      console.log("CANDLE DATA:", candles);
-      const prices: { symbol: string; bid: number; ask: number }[] = await priceRes.json();
-console.log("PRICE DATA:", prices);
+      if (controller.signal.aborted || activeChartKeyRef.current !== requestKey || !candleSeriesRef.current || !candleRes.ok || !priceRes.ok) return;
 
-      const p = prices.find((d) => d.symbol === symbol);
+      const [rawCandles, prices]: [RawCandle[], { symbol: string; bid: number; ask: number }[]] = await Promise.all([candleRes.json(), priceRes.json()]);
+      if (controller.signal.aborted || activeChartKeyRef.current !== requestKey) return;
+
+      const candles = rawCandles.filter((c) =>
+        Number.isFinite(c.time) &&
+        Number.isFinite(c.open) && c.open > 0 &&
+        Number.isFinite(c.high) && c.high > 0 &&
+        Number.isFinite(c.low) && c.low > 0 &&
+        Number.isFinite(c.close) && c.close > 0 &&
+        Number.isFinite(c.volume) &&
+        c.high >= Math.max(c.open, c.close) &&
+        c.low <= Math.min(c.open, c.close)
+      );
+
+      const p = prices.find((d) => d.symbol === symbol && Number.isFinite(d.bid) && d.bid > 0);
       if (p) {
         setLivePrice({ bid: p.bid, ask: p.ask });
       }
@@ -427,7 +440,7 @@ console.log("PRICE DATA:", prices);
         }));
         candleSeriesRef.current.setData(lwData);
         candleSeriesRef.current.priceScale().applyOptions({ autoScale: true });
-        chartRef.current?.priceScale("right").applyOptions({ autoScale: true, scaleMargins: { top: 0.08, bottom: 0.08 } });
+        chartRef.current?.priceScale("right").applyOptions({ autoScale: true, mode: 0, scaleMargins: { top: 0.08, bottom: 0.08 } });
         chartRef.current?.timeScale().fitContent();
 
         if (volSeriesRef.current) {
@@ -473,15 +486,33 @@ console.log("PRICE DATA:", prices);
       }
 
       lastCandlesRef.current = deduped;
-    } catch { /* silently ignore network errors */ }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        // Ignore transient request failures; the next polling cycle retries.
+      }
+    } finally {
+      if (activeRequestRef.current === controller) activeRequestRef.current = null;
+    }
   }, [symbol, timeframe, applyIndicators]);
 
-  /* Reset chart when symbol or timeframe changes */
+  /* Reset chart atomically when symbol or timeframe changes */
   useEffect(() => {
-    seededRef.current      = false;
+    activeChartKeyRef.current = symbol + ":" + timeframe;
+    activeRequestRef.current?.abort();
+    activeRequestRef.current = null;
+
+    seededRef.current = false;
     lastCandlesRef.current = [];
     setOhlc(null);
     setLivePrice(null);
+
+    candleSeriesRef.current?.setData([]);
+    ema9Ref.current?.setData([]);
+    ema21Ref.current?.setData([]);
+    sma50Ref.current?.setData([]);
+    sma200Ref.current?.setData([]);
+    volSeriesRef.current?.setData([]);
+    chartRef.current?.priceScale("right").applyOptions({ autoScale: true, mode: 0 });
   }, [symbol, timeframe]);
 
   // Keep the chart's final candle and its right-edge price marker tied to the
