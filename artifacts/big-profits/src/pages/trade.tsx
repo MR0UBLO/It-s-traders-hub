@@ -546,8 +546,12 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
   useEffect(() => {
     fetchAndUpdate();
     if (pollingRef.current) clearInterval(pollingRef.current);
-    pollingRef.current = setInterval(fetchAndUpdate, 2000);
-    return () => { if (pollingRef.current) clearInterval(pollingRef.current); };
+    pollingRef.current = setInterval(fetchAndUpdate, 1000);
+    return () => {
+      if (pollingRef.current) clearInterval(pollingRef.current);
+      activeRequestRef.current?.abort();
+      activeRequestRef.current = null;
+    };
   }, [fetchAndUpdate]);
 
   /* Indicator visibility toggle (no full re-seed needed) */
