@@ -441,7 +441,15 @@ function TvChart({ symbol, timeframe, indicators }: TvChartProps) {
         candleSeriesRef.current.setData(lwData);
         candleSeriesRef.current.priceScale().applyOptions({ autoScale: true });
         chartRef.current?.priceScale("right").applyOptions({ autoScale: true, mode: 0, scaleMargins: { top: 0.08, bottom: 0.08 } });
-        chartRef.current?.timeScale().fitContent();
+        // Use a close-up default view for every newly loaded market/timeframe.
+        // All historical candles remain loaded; users can still pinch/scroll to zoom.
+        const initialVisibleBars = 24;
+        const visibleTo = lwData.length + 1.5;
+        const visibleFrom = Math.max(0, lwData.length - initialVisibleBars);
+        chartRef.current?.timeScale().setVisibleLogicalRange({
+          from: visibleFrom,
+          to: visibleTo,
+        });
 
         if (volSeriesRef.current) {
           volSeriesRef.current.setData(
