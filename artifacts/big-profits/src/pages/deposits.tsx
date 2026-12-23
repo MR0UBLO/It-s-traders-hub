@@ -505,7 +505,7 @@ export default function Deposits() {
           )}
 
           {/* Dedicated payment gateway view */}
-          {gatewayOpen && <Card className={method.id === "mpesa" ? "h-auto self-start flex flex-col border-green-500/30 shadow-lg shadow-green-950/10" : "border-border"}>
+          {gatewayOpen && <Card className={method.id === "mpesa" ? "mt-5 h-auto self-start flex flex-col border-green-500/30 shadow-lg shadow-green-950/10" : "border-border"}>
             <CardHeader className="px-4 pb-3 pt-4 sm:px-6 sm:pb-3 sm:pt-6">
               <div className="flex items-center gap-3">
                 <div
