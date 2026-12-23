@@ -13,7 +13,7 @@ import {
   eaBudgetsTable,
   withdrawalsTable,
 } from "@workspace/db";
-import { SYMBOLS, getCurrentPrice } from "./market.js";
+import { SYMBOLS, getCurrentPrice, getPipSize } from "./market.js";
 import { calculateBinarySettlement, isBinaryTradeWin } from "./binary-settlement.js";
 import { eq, and, lte, lt, sql } from "drizzle-orm";
 
@@ -79,7 +79,7 @@ setInterval(async () => {
           ? price.bid
           : price.ask;
 
-      const win = isBinaryTradeWin(trade.direction, Number(trade.entryPrice), closePrice);
+      const win = isBinaryTradeWin(trade.direction, Number(trade.entryPrice), closePrice, getPipSize(trade.symbol));
 
       const stake = Number(trade.amount);
       const payoutPercent = Number(trade.payoutPercent ?? 95);
