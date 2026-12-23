@@ -13,7 +13,7 @@ export default function FirstDeposit() {
   const [, setLocation] = useLocation();
 
   return (
-    <main className="relative flex min-h-0 items-center justify-center overflow-hidden px-3 py-2 sm:min-h-[70vh] sm:px-4 sm:py-8">
+    <main className="relative flex min-h-[calc(100dvh-7.5rem)] items-center justify-center overflow-hidden px-3 py-2 sm:min-h-[calc(100dvh-3.5rem)] sm:px-4 sm:py-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-3xl"
