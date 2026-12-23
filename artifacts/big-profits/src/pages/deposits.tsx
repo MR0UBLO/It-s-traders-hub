@@ -151,7 +151,7 @@ function UsdtTrc20Deposit({ address, toast }: { address: string; toast: ReturnTy
       const result = await response.json();
       const match = (result.data || []).some((tx: any) =>
         String(tx.to || "").toLowerCase() === address.toLowerCase() &&
-        String(tx.token_info?.address || "").toLowerCase() === "txla6bf6f7a7e9e7c8c5f4f4f4f4f4f4f4f4f4f4" &&
+        String(tx.token_info?.address || "").toLowerCase() === "txlaq63xg1nazckpwkhvzw7csemlmeqcdj" &&
         String(tx.value) === String(amountInSun) &&
         tx.type === "Transfer"
       );
