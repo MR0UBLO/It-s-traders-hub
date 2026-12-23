@@ -560,29 +560,43 @@ export default function Deposits() {
                       <Button type="button" className="mt-1 h-12 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-sm font-bold text-white shadow-[0_6px_18px_rgba(16,185,129,0.18)] transition-all hover:from-emerald-400 hover:to-green-500 sm:h-12 sm:text-base" onClick={() => setMpesaStep(2)}>Next</Button>
                       </>}
                       {mpesaStep === 2 && <>
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">M-PESA phone number</Label>
-                        <Input placeholder="07XX XXX XXX or 2547XXXXXXXX" value={phone} onChange={e => handlePhoneChange(e.target.value)} maxLength={12} inputMode="numeric" className="h-11 bg-card border-border font-mono" />
-                        <p className="text-xs text-muted-foreground">Enter the number to receive the STK Push (07XX or 254…).</p>
+                      <div className="space-y-2 rounded-2xl border border-white/[0.07] bg-[#0c1417]/75 p-3.5 sm:p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <Label className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">M-PESA phone number</Label>
+                          <span className="text-[10px] font-medium text-emerald-300/80">STK recipient</span>
+                        </div>
+                        <Input placeholder="07XX XXX XXX or 2547XXXXXXXX" value={phone} onChange={e => handlePhoneChange(e.target.value)} maxLength={12} inputMode="numeric" className="h-12 rounded-xl border-white/[0.09] bg-[#080e12] px-4 font-mono text-base tracking-wide text-white placeholder:text-slate-600 focus-visible:border-emerald-400/50 focus-visible:ring-2 focus-visible:ring-emerald-400/15" />
+                        <p className="flex items-center gap-2 text-[11px] text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />Enter the number that should receive the STK Push.</p>
                       </div>
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">Amount to deposit (USD)</Label>
-                        <Input type="number" value={amount} onChange={e => setAmount(e.target.value)} min={5} step="0.01" className="h-11 bg-card border-border font-mono text-lg" />
+                      <div className="space-y-2 rounded-2xl border border-white/[0.07] bg-[#0c1417]/75 p-3.5 sm:p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <Label className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">Amount to deposit</Label>
+                          <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-1 text-[10px] font-semibold text-emerald-300">USD</span>
+                        </div>
+                        <div className="relative">
+                          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-semibold text-slate-500">$</span>
+                          <Input type="number" value={amount} onChange={e => setAmount(e.target.value)} min={5} step="0.01" placeholder="0.00" className="h-14 rounded-xl border-white/[0.09] bg-[#080e12] pl-9 pr-4 font-mono text-xl font-semibold tracking-wide text-white placeholder:text-slate-600 focus-visible:border-emerald-400/50 focus-visible:ring-2 focus-visible:ring-emerald-400/15" />
+                        </div>
                         {amount && Number(amount) > 0 && (
-                          <div className="bg-green-500/5 border border-green-500/20 rounded-lg px-3 py-2 space-y-0.5">
-                            <p className="text-xs text-muted-foreground">You deposit <span className="font-semibold text-foreground">${(Number(amount)||0).toFixed(2)} USD</span></p><p className="text-xs text-muted-foreground">STK amount <span className="font-semibold text-foreground">KES {(Number(amount) * USD_RATE).toLocaleString()}</span></p><p className="text-[10px] text-muted-foreground">Rate: $1 = {USD_RATE} KES · Platform fee: $0.00</p>
+                          <div className="rounded-xl border border-emerald-400/15 bg-gradient-to-r from-emerald-400/[0.08] to-transparent p-3">
+                            <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Estimated M-PESA amount</span><span className="text-[10px] text-slate-500">Live conversion</span></div>
+                            <p className="mt-1 text-xl font-bold tracking-tight text-emerald-300">KES {(Number(amount) * USD_RATE).toLocaleString()}</p>
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-white/[0.06] pt-2 text-[10px] text-slate-500"><span>Deposit: ${(Number(amount)||0).toFixed(2)} USD</span><span>Rate: $1 = {USD_RATE} KES · Fee: $0.00</span></div>
                           </div>
                         )}
                         {(amount.trim() !== "" && Number(amount) > 0 && Number(amount) < 5) && (
                           <p className="text-[10px] text-yellow-400">Minimum: $5 USD (KES {(5 * USD_RATE).toLocaleString()})</p>
                         )}
-                        <div className="grid grid-cols-3 gap-1.5 pt-1">
-                          {QUICK_AMOUNTS.map(q => (
-                            <button key={q} type="button" onClick={() => setAmount(String(q))} className={`text-xs py-1.5 rounded border transition-colors ${amount === String(q) ? "border-green-500 bg-green-500/10 text-green-500 font-semibold" : "border-border bg-card text-muted-foreground hover:border-green-500/50"}`}>${q}</button>
-                          ))}
+                        <div className="space-y-2 pt-1">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Quick select</p>
+                          <div className="grid grid-cols-3 gap-2">
+                            {QUICK_AMOUNTS.map(q => (
+                              <button key={q} type="button" onClick={() => setAmount(String(q))} className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${amount === String(q) ? "border-emerald-400/60 bg-emerald-400/[0.13] text-emerald-200 shadow-[0_0_14px_rgba(16,185,129,0.14)] ring-1 ring-emerald-400/20" : "border-white/[0.07] bg-[#080e12] text-slate-400 hover:border-emerald-400/30 hover:bg-emerald-400/[0.04] hover:text-slate-200"}`}>${q}</button>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                      <Button type="submit" className="w-full h-11 bg-green-600 hover:bg-green-700 text-white font-semibold" disabled={isSending || !amount || Number(amount) < 5 || !agentNameAcknowledged}>
+                      <Button type="submit" className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-sm font-bold text-white shadow-[0_8px_22px_rgba(16,185,129,0.2)] transition-all hover:from-emerald-400 hover:to-green-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 sm:h-13 sm:text-base" disabled={isSending || !amount || Number(amount) < 5 || !agentNameAcknowledged}>
                         {isSending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending…</> : "Continue to M-PESA prompt"}
                       </Button>
                       </>}
