@@ -226,7 +226,7 @@ export default function Withdraw() {
                   {/* M-PESA / Airtel */}
                   {(method.id === "mpesa" || method.id === "airtel") && (
                     <div className="space-y-1.5">
-                      <Label className="text-sm">{method.id === "mpesa" ? "Safaricom" : "Airtel"} Phone</Label>
+                      <Label className="text-sm">{method.id === "mpesa" ? "M-Pesa phone number" : "Airtel Phone"}</Label>
                       <Input placeholder={method.id === "mpesa" ? "07XXXXXXXX" : "07XXXXXXXX"} value={phone} onChange={e => setPhone(e.target.value)} className="h-11 bg-background font-mono" />
                     </div>
                   )}
