@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db, tradesTable, walletsTable, demoWalletsTable, followersTable, eaBudgetsTable } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
-import { getCurrentPrice, SYMBOLS } from "../lib/market.js";
+import { getCurrentPrice, getPipSize, getTradeEntryPrice, SYMBOLS } from "../lib/market.js";
 import { logger } from "../lib/logger.js";
 import { sql } from "drizzle-orm";
 import { calculateBinarySettlement, isBinaryTradeWin } from "../lib/binary-settlement.js";
@@ -179,7 +179,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
     }
 
     const price = getCurrentPrice(symbol);
-    const entryPrice = direction === "buy" ? price.ask : price.bid;
+    const entryPrice = getTradeEntryPrice(symbol, direction, price.bid, price.spread);
     const tradeDuration = Number(duration ?? 60);
 
 const expiryTime = new Date(
@@ -306,14 +306,14 @@ router.delete("/:id", requireAuth, async (req: AuthRequest, res) => {
     }
 
     const price = getCurrentPrice(trade.symbol);
-    const closePrice = trade.direction === "buy" ? price.bid : price.ask;
+    const closePrice = price.bid;
     const entryPrice = Number(trade.entryPrice);
     const amt = Number(trade.amount);
 
     // Binary Options settlement
 const payoutPercent = Number(trade.payoutPercent ?? 95);
 
-const isWin = isBinaryTradeWin(trade.direction, entryPrice, closePrice);
+const isWin = isBinaryTradeWin(trade.direction, entryPrice, closePrice, getPipSize(trade.symbol));
 
 const result: "WIN" | "LOSS" = isWin ? "WIN" : "LOSS";
 const { profit: pl, returnAmount: payout } = calculateBinarySettlement(amt, payoutPercent, isWin);
