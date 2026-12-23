@@ -22,10 +22,7 @@ export function startTradeEngine() {
       for (const trade of trades) {
         const price = getCurrentPrice(trade.symbol);
 
-        const closePrice =
-          trade.direction === "buy"
-            ? price.bid
-            : price.ask;
+        const closePrice = price.bid;
 
         const entry = Number(trade.entryPrice);
 
