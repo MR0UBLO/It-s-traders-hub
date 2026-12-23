@@ -189,31 +189,83 @@ function UsdtTrc20Deposit({ address, toast }: { address: string; toast: ReturnTy
 
   if (step === 1) {
     return (
-      <div className="space-y-5">
-        <div className="rounded-2xl border border-border bg-slate-900 p-5 text-slate-100 space-y-2">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#26a17b] text-xl font-bold text-white">T</div>
-            <div>
-              <h2 className="font-semibold text-lg">Deposit with USDT</h2>
-              <p className="text-sm text-slate-400">Minimum deposit $10.00 · Fee: Free</p>
-            </div>
-          </div>
-          <div className="space-y-2 pt-4">
-            <Label htmlFor="trc20-deposit-amount" className="text-sm text-slate-200">Deposit amount (USD)</Label>
-            <Input id="trc20-deposit-amount" type="number" min="10" step="0.01" inputMode="decimal" placeholder="Enter amount" value={amount} onChange={e => setAmount(e.target.value)} className="h-14 bg-slate-950 border-slate-700 text-white text-lg" />
-          </div>
-          <div className="space-y-2 pt-2">
-            <Label className="text-sm text-slate-200">Network</Label>
-            <div className="rounded-xl border border-slate-700 bg-slate-800 p-4">
-              <div className="flex items-center justify-between">
-                <div><span className="font-bold text-lg">TRX</span><span className="ml-2 text-sm text-slate-300">Tron (TRC20)</span></div>
-                <span className="text-slate-400">⌄</span>
+      <div className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#080d19] p-4 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:p-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 -z-10 h-64 w-64 rounded-full bg-blue-600/10 blur-3xl" />
+        <div className="space-y-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-300 via-emerald-500 to-emerald-700 text-2xl font-black text-white shadow-[0_8px_28px_rgba(16,185,129,0.28)] ring-1 ring-white/20">₮</div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300/90">Crypto deposit</p>
+                <h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">Deposit with USDT</h2>
+                <p className="mt-1 text-xs text-slate-400">Fast, secure wallet funding</p>
               </div>
-              <p className="mt-2 text-xs text-slate-400">Asset: USDT · Network: TRON</p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" /> TRC20
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] px-3.5 py-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">Minimum deposit</p>
+              <p className="mt-1 text-base font-bold text-white">$10.00 <span className="text-xs font-medium text-slate-400">USD</span></p>
+            </div>
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] px-3.5 py-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">Network fee</p>
+              <p className="mt-1 text-base font-bold text-emerald-300">Free</p>
             </div>
           </div>
-          <Button type="button" onClick={continueToPayment} className="mt-3 h-12 w-full bg-amber-400 text-slate-950 hover:bg-amber-300 font-semibold">Continue to payment</Button>
-          <Button type="button" variant="outline" onClick={() => setAmount("")} className="h-12 w-full border-slate-700 text-slate-200 hover:bg-slate-800">Clear</Button>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="trc20-deposit-amount" className="text-sm font-semibold text-slate-100">Deposit amount</Label>
+              <span className="text-[11px] text-slate-500">Enter amount in USD</span>
+            </div>
+            <div className="flex h-[68px] items-center rounded-2xl border border-white/10 bg-[#050916] px-4 transition-all focus-within:border-emerald-400/60 focus-within:ring-4 focus-within:ring-emerald-400/10">
+              <span className="mr-3 text-2xl font-semibold text-slate-500">$</span>
+              <Input id="trc20-deposit-amount" type="number" min="10" step="0.01" inputMode="decimal" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} className="h-full border-0 bg-transparent p-0 text-2xl font-bold tracking-tight text-white shadow-none placeholder:text-slate-700 focus-visible:ring-0" />
+              <span className="ml-3 rounded-lg bg-white/[0.06] px-2.5 py-1.5 text-xs font-bold text-slate-300">USD</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[10, 25, 50, 100, 250, 500].map(value => (
+                <button key={value} type="button" onClick={() => setAmount(String(value))} className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${amount === String(value) ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-300" : "border-white/10 bg-white/[0.035] text-slate-400 hover:border-emerald-400/30 hover:text-white"}`}>${value}</button>
+              ))}
+            </div>
+            {amount.trim() !== "" && Number(amount) > 0 && (
+              <p className="text-xs text-slate-400">You will send <span className="font-semibold text-white">{Number(amount).toFixed(2)} USDT</span> to the deposit address.</p>
+            )}
+            {(amount.trim() !== "" && (!Number.isFinite(Number(amount)) || Number(amount) < 10)) && (
+              <p className="text-xs text-amber-300">Minimum deposit is $10.00 USD.</p>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            <Label className="text-sm font-semibold text-slate-100">Select network</Label>
+            <div className="relative flex items-center gap-3 rounded-2xl border border-emerald-400/25 bg-gradient-to-r from-emerald-400/[0.10] to-blue-500/[0.06] p-4 ring-1 ring-emerald-400/10">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#26a17b] text-lg font-black text-white shadow-lg shadow-emerald-900/30">T</div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-white">TRON</span>
+                  <span className="rounded-md bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">TRC20</span>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">Asset: USDT · Network: TRON</p>
+              </div>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-xs font-black text-[#06251c]">✓</span>
+            </div>
+            <p className="flex items-center gap-2 px-1 text-[11px] text-slate-500"><span className="text-emerald-400">●</span> Only USDT on the TRON (TRC20) network is supported.</p>
+          </div>
+
+          <div className="space-y-3 pt-1">
+            <Button type="button" onClick={continueToPayment} disabled={!amount || !Number.isFinite(Number(amount)) || Number(amount) < 10} className="group h-14 w-full rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-sm font-bold text-[#17130a] shadow-[0_10px_28px_rgba(245,158,11,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(245,158,11,0.3)] disabled:cursor-not-allowed disabled:opacity-40">
+              Continue to payment <span className="ml-2 text-lg transition-transform group-hover:translate-x-1">→</span>
+            </Button>
+            <button type="button" onClick={() => setAmount("")} className="w-full py-2 text-xs font-medium text-slate-500 transition-colors hover:text-slate-200">Clear amount</button>
+          </div>
+          <div className="flex items-center justify-center gap-2 border-t border-white/[0.07] pt-4 text-[10px] text-slate-500">
+            <span className="text-emerald-400">◆</span> Verify the network and address before sending funds.
+          </div>
         </div>
       </div>
     );
