@@ -462,8 +462,12 @@ export default function Deposits() {
       <div>
         {gatewayOpen ? (
           <div className="flex flex-col items-start gap-3 sm:gap-4">
-            <Button type="button" variant="outline" size="sm" onClick={() => setGatewayOpen(false)} className="h-9 rounded-xl border-white/10 bg-white/[0.035] px-3 text-xs text-slate-300 hover:bg-white/[0.07] sm:h-10 sm:text-sm">
-              ← Back to payment methods
+            <Button type="button" variant="outline" size="sm" onClick={() => setGatewayOpen(false)} className="group inline-flex h-11 items-center gap-3 rounded-2xl border border-emerald-400/20 bg-gradient-to-r from-[#111b1c] to-[#101419] px-3.5 text-xs font-semibold text-slate-200 shadow-[0_4px_18px_rgba(0,0,0,0.22)] transition-all duration-200 hover:border-emerald-400/45 hover:bg-emerald-400/[0.07] hover:text-white hover:shadow-[0_0_18px_rgba(16,185,129,0.13)] active:scale-[0.98] sm:h-12 sm:px-4 sm:text-sm">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-400/10 text-emerald-300 transition-all group-hover:border-emerald-300/40 group-hover:bg-emerald-400/20 group-hover:shadow-[0_0_12px_rgba(16,185,129,0.25)]">←</span>
+              <span className="flex flex-col items-start gap-0.5">
+                <span className="leading-none">Back to payment methods</span>
+                <span className="text-[9px] font-medium uppercase tracking-[0.12em] text-slate-500 group-hover:text-emerald-300/80">Return</span>
+              </span>
             </Button>
             <div className="min-w-0">
               {method.id === "mpesa" && mpesaStep === 1 && <>
