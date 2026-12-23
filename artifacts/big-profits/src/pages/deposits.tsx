@@ -513,7 +513,7 @@ export default function Deposits() {
               <div className="flex items-center gap-3">
                 <div
                   className={method.id === "mpesa"
-                    ? "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-emerald-200/60 bg-gradient-to-br from-emerald-300 via-green-600 to-emerald-950 text-2xl font-black text-white shadow-[0_4px_16px_rgba(16,185,129,0.35)] ring-2 ring-emerald-500/15"
+                    ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-gradient-to-br from-emerald-400 to-emerald-700 text-xl font-black text-white shadow-[0_4px_18px_rgba(16,185,129,0.2)]"
                     : "w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white"}
                   style={method.id === "mpesa" ? undefined : { backgroundColor: method.color }}
                 >
