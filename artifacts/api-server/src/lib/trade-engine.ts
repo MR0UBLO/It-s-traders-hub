@@ -2,7 +2,7 @@ import { db, tradesTable, walletsTable, demoWalletsTable, eaBudgetsTable } from 
 import { eq, and, lte, sql } from "drizzle-orm";
 import { getCurrentPrice } from "./market.js";
 import { logger } from "./logger.js";
-import { calculateBinarySettlement } from "./binary-settlement.js";
+import { calculateBinarySettlement, isBinaryTradeWin } from "./binary-settlement.js";
 
 export function startTradeEngine() {
   setInterval(async () => {
@@ -29,10 +29,7 @@ export function startTradeEngine() {
 
         const entry = Number(trade.entryPrice);
 
-        const win =
-          trade.direction === "buy"
-            ? closePrice > entry
-            : closePrice < entry;
+        const win = isBinaryTradeWin(trade.direction, entry, closePrice);
 
         const amount = Number(trade.amount);
         const { profit, returnAmount: payout } = calculateBinarySettlement(
