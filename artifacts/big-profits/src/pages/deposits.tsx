@@ -458,15 +458,15 @@ export default function Deposits() {
   });
 
   return (
-    <div className="p-6 pb-32 space-y-6 max-w-6xl mx-auto min-h-screen">
+    <div className="p-3 pb-24 space-y-3 sm:p-6 sm:pb-32 sm:space-y-6 max-w-6xl mx-auto min-h-screen">
       <div>
         {gatewayOpen ? (
-          <div className="flex items-start gap-3">
-            <Button type="button" variant="outline" size="sm" onClick={() => setGatewayOpen(false)} className="mt-1 shrink-0">
+          <div className="flex items-start gap-2 sm:gap-3">
+            <Button type="button" variant="outline" size="sm" onClick={() => setGatewayOpen(false)} className="mt-0.5 shrink-0 h-8 px-2 text-xs sm:mt-1 sm:h-9 sm:px-3 sm:text-sm">
               ← Back to payment methods
             </Button>
             <div className="min-w-0">
-              {method.id === "mpesa" && mpesaStep === 1 && <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Use our Tradollar agent for the deposit</h1>}
+              {method.id === "mpesa" && mpesaStep === 1 && <h1 className="text-base leading-tight font-bold tracking-tight sm:text-2xl">Use our Tradollar agent for the deposit</h1>}
             </div>
           </div>
         ) : (
@@ -477,9 +477,9 @@ export default function Deposits() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 sm:gap-6">
         {/* Left: method picker + form */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-3 sm:space-y-4">
           {!gatewayOpen && <>
           {/* Method type filter */}
           <div className="flex gap-1 bg-muted/30 rounded-xl p-1">
@@ -506,7 +506,7 @@ export default function Deposits() {
 
           {/* Dedicated payment gateway view */}
           {gatewayOpen && <Card className={method.id === "mpesa" ? "border-green-500/30 shadow-lg shadow-green-950/10" : "border-border"}>
-            <CardHeader className="pb-3">
+            <CardHeader className="px-3 pb-2 pt-3 sm:px-6 sm:pb-3 sm:pt-6">
               <div className="flex items-center gap-3">
                 <div
                   className={method.id === "mpesa"
@@ -522,15 +522,15 @@ export default function Deposits() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-3 pb-3 pt-0 sm:px-6 sm:pb-6">
               {depositState === "idle" && (
                 <>
                   {/* M-PESA P2P */}
                   {method.id === "mpesa" && (
-                    <form onSubmit={handleMpesaDeposit} className="space-y-4">
+                    <form onSubmit={handleMpesaDeposit} className="space-y-2.5 sm:space-y-4">
                       {mpesaStep === 1 && <>
-                      <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-card to-card p-4 space-y-3 shadow-sm"><div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500"><CheckCircle2 className="h-5 w-5" /></div><div><p className="text-sm font-semibold">Tradollar P2P agent</p><p className="text-[11px] text-muted-foreground">Recipient name to match</p></div></div><span className="inline-flex flex-col items-center gap-0.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-emerald-700"><span className="inline-flex items-center gap-1 text-[10px] font-bold"><CheckCircle2 className="h-3 w-3" />Tradollar Agent</span><span className="text-[11px] tracking-[0.12em] text-amber-500" aria-label="Decorative five-star motif">★★★★★</span></span></div><p className="text-lg font-bold tracking-tight">{MPESA_AGENT_NAME}</p><div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3"><p className="text-xs font-semibold text-amber-600">Important security check</p><p className="mt-1 text-xs text-muted-foreground">After the STK Push arrives, check the recipient name and amount on your actual M-PESA screen. Do not enter your PIN if either one differs.</p></div><label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-background/60 p-3 text-xs leading-relaxed"><input type="checkbox" checked={agentNameAcknowledged} onChange={e => setAgentNameAcknowledged(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" /><span>I understand the recipient must be <strong>{MPESA_AGENT_NAME}</strong>. I will only authorize the payment if the name and amount shown in the M-PESA prompt match.</span></label></div>
-                      <Button type="button" className="w-full h-11 bg-green-600 hover:bg-green-700 text-white font-semibold" onClick={() => setMpesaStep(2)}>Next</Button>
+                      <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-card to-card p-2.5 space-y-2 shadow-sm sm:p-4 sm:space-y-3"><div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500 sm:h-9 sm:w-9"><CheckCircle2 className="h-5 w-5" /></div><div><p className="text-xs font-semibold sm:text-sm">Tradollar P2P agent</p><p className="text-[10px] text-muted-foreground sm:text-[11px]">Recipient name to match</p></div></div><span className="inline-flex flex-col items-center gap-0.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-emerald-700"><span className="inline-flex items-center gap-1 text-[10px] font-bold"><CheckCircle2 className="h-3 w-3" />Tradollar Agent</span><span className="text-[11px] tracking-[0.12em] text-amber-500" aria-label="Decorative five-star motif">★★★★★</span></span></div><p className="text-base font-bold tracking-tight sm:text-lg">{MPESA_AGENT_NAME}</p><div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2 sm:p-3"><p className="text-xs font-semibold text-amber-600">Important security check</p><p className="mt-1 text-xs text-muted-foreground">After the STK Push arrives, check the recipient name and amount on your actual M-PESA screen. Do not enter your PIN if either one differs.</p></div><label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-background/60 p-2 text-[11px] leading-snug sm:gap-2.5 sm:p-3 sm:text-xs sm:leading-relaxed"><input type="checkbox" checked={agentNameAcknowledged} onChange={e => setAgentNameAcknowledged(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600" /><span>I understand the recipient must be <strong>{MPESA_AGENT_NAME}</strong>. I will only authorize the payment if the name and amount shown in the M-PESA prompt match.</span></label></div>
+                      <Button type="button" className="w-full h-10 sm:h-11 bg-green-600 hover:bg-green-700 text-white font-semibold" onClick={() => setMpesaStep(2)}>Next</Button>
                       </>}
                       {mpesaStep === 2 && <>
                       <div className="space-y-1.5">
