@@ -29,3 +29,22 @@ export function calculateBinarySettlement(
     returnAmount: roundCurrency(normalizedStake + profit),
   };
 }
+
+
+/**
+ * Resolve a binary trade against the exact executable quote used at settlement.
+ * BUY wins only above entry; SELL wins only below entry. Equality is a loss.
+ * Invalid prices/directions fail closed rather than creating a neutral win.
+ */
+export function isBinaryTradeWin(
+  direction: string,
+  entryPrice: number,
+  closePrice: number,
+): boolean {
+  if (!Number.isFinite(entryPrice) || entryPrice <= 0 || !Number.isFinite(closePrice) || closePrice <= 0) {
+    return false;
+  }
+  if (direction === "buy") return closePrice > entryPrice;
+  if (direction === "sell") return closePrice < entryPrice;
+  return false;
+}
