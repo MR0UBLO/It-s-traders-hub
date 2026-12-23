@@ -83,7 +83,7 @@ export default function Withdraw() {
   );
   const [history, setHistory] = useState<HistItem[]>([]);
   const [method, setMethod] = useState(WMETHODS[0]);
-  const [phone, setPhone]   = useState("254");
+  const [phone, setPhone]   = useState("");
   const [amount, setAmount] = useState("");
   const [address, setAddress] = useState("");
   const [account, setAccount] = useState("");
@@ -111,8 +111,9 @@ export default function Withdraw() {
     e.preventDefault();
     const num = Number(amount);
     if (isNaN(num) || num < method.min) { toast({ title: "Invalid amount", description: `Minimum withdrawal is $${method.min} USD${(method.id === "mpesa" || method.id === "airtel") ? ` (KES ${(method.min * USD_RATE).toLocaleString()})` : ""}`, variant: "destructive" }); return; }
-    if (method.id === "mpesa" && (!phone.startsWith("254") || phone.length < 12)) {
-      toast({ title: "Invalid phone", description: "Format: 254XXXXXXXXX", variant: "destructive" });
+    const normalizedPhone = phone.replace(/[\\s+()-]/g, "").replace(/^0/, "254");
+    if ((method.id === "mpesa" || method.id === "airtel") && !/^254[17]\\d{8}$/.test(normalizedPhone)) {
+      toast({ title: "Invalid phone", description: "Enter a valid Kenyan mobile number, e.g. 0712345678.", variant: "destructive" });
       return;
     }
     if (num > balance) {
@@ -133,7 +134,7 @@ export default function Withdraw() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ amount: num, method: method.id, destination: method.id === "mpesa" || method.id === "airtel" ? phone : address || account }),
+        body: JSON.stringify({ amount: num, method: method.id, destination: method.id === "mpesa" || method.id === "airtel" ? normalizedPhone : address || account }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -226,7 +227,7 @@ export default function Withdraw() {
                   {(method.id === "mpesa" || method.id === "airtel") && (
                     <div className="space-y-1.5">
                       <Label className="text-sm">{method.id === "mpesa" ? "Safaricom" : "Airtel"} Phone</Label>
-                      <Input placeholder={method.id === "mpesa" ? "254712345678" : "0730XXXXXX"} value={phone} onChange={e => setPhone(e.target.value)} className="h-11 bg-background font-mono" />
+                      <Input placeholder={method.id === "mpesa" ? "07XXXXXXXX" : "07XXXXXXXX"} value={phone} onChange={e => setPhone(e.target.value)} className="h-11 bg-background font-mono" />
                     </div>
                   )}
 
