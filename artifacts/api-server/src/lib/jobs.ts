@@ -74,10 +74,7 @@ setInterval(async () => {
     for (const trade of openTrades) {
       const price = getCurrentPrice(trade.symbol);
 
-      const closePrice =
-        trade.direction === "buy"
-          ? price.bid
-          : price.ask;
+      const closePrice = price.bid;
 
       const win = isBinaryTradeWin(trade.direction, Number(trade.entryPrice), closePrice, getPipSize(trade.symbol));
 
