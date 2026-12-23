@@ -30,7 +30,7 @@ export default function WelcomeBack() {
 
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Sign in successful
+            Logged in successfully
           </div>
 
           <div className="space-y-2">
