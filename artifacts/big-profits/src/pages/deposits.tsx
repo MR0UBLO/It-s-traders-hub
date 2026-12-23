@@ -118,8 +118,14 @@ const CRYPTO_ADDRESSES: Record<string, string> = {
 function UsdtTrc20Deposit({ address, toast }: { address: string; toast: ReturnType<typeof useToast>["toast"] }) {
   const [step, setStep] = useState<1 | 2>(1);
   const [amount, setAmount] = useState("");
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [paymentDetected, setPaymentDetected] = useState(false);
+  const [lastChecked, setLastChecked] = useState<Date | null>(null);
+  const startedAt = useRef<number>(Date.now());
+  const amountInSun = Math.round(Number(amount) * 1_000_000);
+  const usdtAmount = Number(amount).toFixed(2);
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=${encodeURIComponent(address)}`;
+
   const copyValue = async (value: string, description: string) => {
     try {
       await navigator.clipboard.writeText(value);
@@ -128,21 +134,58 @@ function UsdtTrc20Deposit({ address, toast }: { address: string; toast: ReturnTy
       toast({ title: "Copy unavailable", description: "Please select and copy the value manually.", variant: "destructive" });
     }
   };
-  const saveAndShare = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: "USDT TRC20 deposit address", text: address }); return; } catch {}
+
+  const checkPayment = async () => {
+    if (checking || paymentDetected || !Number.isFinite(amountInSun) || amountInSun <= 0) return;
+    setChecking(true);
+    try {
+      const params = new URLSearchParams({
+        only_confirmed: "true",
+        limit: "50",
+        order_by: "block_timestamp,desc",
+        min_timestamp: String(startedAt.current),
+        contract_address: "TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj",
+      });
+      const response = await fetch(`https://api.trongrid.io/v1/accounts/${encodeURIComponent(address)}/transactions/trc20?${params.toString()}`);
+      if (!response.ok) throw new Error("Blockchain status service unavailable");
+      const result = await response.json();
+      const match = (result.data || []).some((tx: any) =>
+        String(tx.to || "").toLowerCase() === address.toLowerCase() &&
+        String(tx.token_info?.address || "").toLowerCase() === "txla6bf6f7a7e9e7c8c5f4f4f4f4f4f4f4f4f4f4" &&
+        String(tx.value) === String(amountInSun) &&
+        tx.type === "Transfer"
+      );
+      // Do not mark a payment as confirmed unless a matching confirmed on-chain transfer is returned.
+      if (match) {
+        setPaymentDetected(true);
+        toast({ title: "Payment detected on TRON", description: "A matching confirmed transfer was found. Account crediting is not automated by this screen." });
+      }
+      setLastChecked(new Date());
+    } catch {
+      setLastChecked(new Date());
+    } finally {
+      setChecking(false);
     }
-    await copyValue(address, "USDT TRC20 deposit address copied.");
   };
+
+  useEffect(() => {
+    if (step !== 2 || paymentDetected) return;
+    void checkPayment();
+    const timer = setInterval(() => { void checkPayment(); }, 2000);
+    return () => clearInterval(timer);
+  }, [step, paymentDetected, amountInSun, address]);
+
   const continueToPayment = () => {
     const value = Number(amount);
     if (!Number.isFinite(value) || value < 10) {
       toast({ title: "Invalid amount", description: "Minimum deposit is $10 USD.", variant: "destructive" });
       return;
     }
+    startedAt.current = Date.now();
+    setPaymentDetected(false);
+    setLastChecked(null);
     setStep(2);
   };
-  const usdtAmount = Number(amount).toFixed(2);
 
   if (step === 1) {
     return (
@@ -177,46 +220,44 @@ function UsdtTrc20Deposit({ address, toast }: { address: string; toast: ReturnTy
   }
 
   return (
-    <div className="space-y-4">
-      <Button type="button" variant="outline" onClick={() => setStep(1)} className="w-full">← Back to amount</Button>
-      <div className="rounded-2xl border border-border bg-slate-900 p-4 text-slate-100 space-y-4">
-        <div className="text-center">
-          <h2 className="text-xl font-bold">USDT deposit</h2>
-          <p className="text-sm text-slate-400">TRON (TRC20)</p>
-        </div>
-        <div className="mx-auto w-fit rounded-xl bg-white p-3">
-          <img src={qrUrl} alt="QR code for the USDT TRC20 deposit address" className="block h-56 w-56 max-w-full" />
-        </div>
-        <div>
-          <p className="text-xs text-slate-400">Amount to send</p>
-          <div className="mt-2 flex items-center gap-3 rounded-xl bg-slate-800 p-4">
-            <p className="min-w-0 flex-1 break-all font-mono text-lg font-semibold text-white">{usdtAmount} USDT</p>
-            <button type="button" onClick={() => copyValue(usdtAmount, "USDT amount copied.")} aria-label="Copy amount" className="shrink-0 rounded-lg p-2 hover:bg-slate-700">▢</button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6">
+      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto border border-white/10 bg-[#090909] px-5 py-7 text-white shadow-2xl sm:px-8">
+        <button type="button" onClick={() => setStep(1)} aria-label="Close deposit details" className="absolute right-5 top-5 text-2xl leading-none text-white/70 hover:text-white">×</button>
+        <div className="space-y-5">
+          <div className="pt-1 text-center">
+            <h2 className="text-2xl font-bold">USDT deposit</h2>
+            <p className="mt-2 text-base text-white/60">TRON (TRC20)</p>
           </div>
-          <p className="mt-2 text-xs text-slate-400">Deposit value: ${usdtAmount} USD (USDT amount shown at a 1:1 reference value; network fees may apply).</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-400">Payment address</p>
-          <div className="mt-2 flex items-center gap-3 rounded-xl bg-slate-800 p-4">
-            <p className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-white">{address}</p>
-            <button type="button" onClick={() => copyValue(address, "USDT TRC20 deposit address copied.")} aria-label="Copy deposit address" className="shrink-0 rounded-lg p-2 hover:bg-slate-700">▢</button>
+          <div className="mx-auto flex w-fit items-center justify-center bg-white p-3">
+            <img src={qrUrl} alt="QR code for the USDT TRC20 deposit address" className="block h-56 w-56 max-w-full" />
+          </div>
+          <div className="space-y-2">
+            <p className="text-base font-medium">Amount to send</p>
+            <div className="flex min-h-[76px] items-center gap-3 rounded-xl bg-[#262626] px-4 py-3">
+              <p className="min-w-0 flex-1 break-all text-lg">{usdtAmount} USDT</p>
+              <button type="button" onClick={() => copyValue(usdtAmount, "USDT amount copied.")} aria-label="Copy amount" className="shrink-0 p-2 text-2xl text-white/80 hover:text-white">▢</button>
+            </div>
+            <p className="text-sm text-white/55">Deposit value: ${usdtAmount} USD</p>
+          </div>
+          <div className="space-y-2">
+            <p className="text-base font-medium">Payment address</p>
+            <div className="flex min-h-[76px] items-center gap-3 rounded-xl bg-[#262626] px-4 py-3">
+              <p className="min-w-0 flex-1 break-all text-base">{address}</p>
+              <button type="button" onClick={() => copyValue(address, "USDT TRC20 deposit address copied.")} aria-label="Copy deposit address" className="shrink-0 p-2 text-2xl text-white/80 hover:text-white">▢</button>
+            </div>
+          </div>
+          <div className="rounded-xl bg-[#262626] p-4 text-base leading-relaxed text-white/90">
+            <p><span className="mr-2 text-xl text-yellow-400">⚠</span>Send only USDT using TRON (TRC20). A different network can result in lost funds.</p>
+          </div>
+          <div className="space-y-4 border-t border-white/10 pt-5">
+            <p className="font-medium">{paymentDetected ? "Payment detected on-chain" : "Waiting for payment"}</p>
+            <Button type="button" variant="outline" onClick={() => void checkPayment()} disabled={checking || paymentDetected} className="h-14 w-full border-white/10 bg-transparent text-base text-white hover:bg-white/5">
+              <RefreshCw className={`mr-3 h-5 w-5 ${checking ? "animate-spin" : ""}`} /> Check payment status
+            </Button>
+            <p className="text-center text-xs text-white/45">{paymentDetected ? "A matching confirmed transfer was detected. Wallet crediting is not automated here." : "Automatically checking the TRON network every 2 seconds."}</p>
           </div>
         </div>
-        <div className="rounded-xl bg-slate-800 p-4 text-sm text-slate-200">
-          <p className="font-semibold text-amber-300">⚠ Send only USDT using TRON (TRC20).</p>
-          <p className="mt-1 text-xs text-slate-300">A different asset or network can result in lost funds. Verify the address and network in your wallet before sending.</p>
-        </div>
-        <div className="border-t border-slate-700 pt-4 space-y-3">
-          <p className="font-semibold">Waiting for payment</p>
-          <Button type="button" variant="outline" onClick={() => toast({ title: "Payment verification unavailable", description: "This repository currently has no on-chain TRC20 payment-status integration. Do not treat this screen as payment confirmation." })} className="h-12 w-full border-slate-700 text-slate-100 hover:bg-slate-800">
-            <RefreshCw className="mr-2 h-4 w-4" /> Check payment status
-          </Button>
-          <p className="text-center text-xs text-slate-400">Deposits are not automatically confirmed or credited by this screen.</p>
-        </div>
-        <button type="button" onClick={() => setDetailsOpen(v => !v)} className="w-full text-center text-sm text-slate-300">{detailsOpen ? "Less Details ⌃" : "More Details ⌄"}</button>
-        {detailsOpen && <p className="text-xs text-slate-300">Only send USDT using the TRON (TRC20) network to this address. Sending another token or using a different network may result in permanent loss of funds.</p>}
       </div>
-      <Button type="button" onClick={saveAndShare} className="h-12 w-full bg-amber-400 text-slate-900 hover:bg-amber-300 font-semibold">Save and Share Address</Button>
     </div>
   );
 }
