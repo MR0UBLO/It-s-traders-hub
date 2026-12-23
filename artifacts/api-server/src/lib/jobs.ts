@@ -14,7 +14,7 @@ import {
   withdrawalsTable,
 } from "@workspace/db";
 import { SYMBOLS, getCurrentPrice } from "./market.js";
-import { calculateBinarySettlement } from "./binary-settlement.js";
+import { calculateBinarySettlement, isBinaryTradeWin } from "./binary-settlement.js";
 import { eq, and, lte, lt, sql } from "drizzle-orm";
 
 let priceTickInterval: ReturnType<typeof setInterval> | null = null;
@@ -79,10 +79,7 @@ setInterval(async () => {
           ? price.bid
           : price.ask;
 
-      const win =
-        trade.direction === "buy"
-          ? closePrice > Number(trade.entryPrice)
-          : closePrice < Number(trade.entryPrice);
+      const win = isBinaryTradeWin(trade.direction, Number(trade.entryPrice), closePrice);
 
       const stake = Number(trade.amount);
       const payoutPercent = Number(trade.payoutPercent ?? 95);
