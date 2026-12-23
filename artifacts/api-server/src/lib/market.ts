@@ -103,6 +103,20 @@ const SPREADS: Record<Symbol, number> = Object.fromEntries(
   }),
 ) as Record<Symbol, number>;
 
+// Pip conventions shared by trade entry and one-pip settlement confirmation.
+export function getPipSize(symbol: string): number {
+  if (symbol === "XAUUSD") return 0.01;
+  if (symbol === "BTCUSD") return 1;
+  if (symbol === "ETHUSD") return 0.1;
+  if (symbol.endsWith("JPY")) return 0.01;
+  return 0.0001;
+}
+
+export function getTradeEntryPrice(symbol: string, direction: string, chartPrice: number, spread: number): number {
+  return direction === "buy" ? chartPrice + spread : chartPrice - spread;
+}
+
+
 const BASE_VOLATILITY: Record<Symbol, number> = Object.fromEntries(
   SYMBOLS.map((symbol) => [
     symbol,
