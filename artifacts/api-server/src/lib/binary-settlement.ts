@@ -40,11 +40,15 @@ export function isBinaryTradeWin(
   direction: string,
   entryPrice: number,
   closePrice: number,
+  confirmationPip: number,
 ): boolean {
-  if (!Number.isFinite(entryPrice) || entryPrice <= 0 || !Number.isFinite(closePrice) || closePrice <= 0) {
+  if (!Number.isFinite(entryPrice) || entryPrice <= 0 || !Number.isFinite(closePrice) || closePrice <= 0 ||
+      !Number.isFinite(confirmationPip) || confirmationPip <= 0) {
     return false;
   }
-  if (direction === "buy") return closePrice > entryPrice;
-  if (direction === "sell") return closePrice < entryPrice;
+  // The entry already includes the one-time five-pip adjustment. Settlement
+  // compares the normal chart price and requires one further favorable pip.
+  if (direction === "buy") return closePrice >= entryPrice + confirmationPip;
+  if (direction === "sell") return closePrice <= entryPrice - confirmationPip;
   return false;
 }
