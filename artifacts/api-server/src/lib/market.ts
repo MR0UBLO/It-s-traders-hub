@@ -89,14 +89,17 @@ const LIVE_REFERENCE_TICKERS: Partial<Record<Symbol, string>> = {
 
 const LIVE_REFERENCE_REFRESH_MS = 60_000;
 
+// Use a consistent five-pip spread across every instrument. Pip conventions:
+// standard FX = 0.0001, JPY FX = 0.01, Gold = $0.01, BTC = $1,
+// and ETH = $0.10. The spread remains expressed in each instrument's price units.
 const SPREADS: Record<Symbol, number> = Object.fromEntries(
   SYMBOLS.map((symbol) => {
-    if (symbol === "XAUUSD") return [symbol, 0.5];
-    if (symbol === "BTCUSD") return [symbol, 50.0];
-    if (symbol === "ETHUSD") return [symbol, 2.0];
-    if (symbol.endsWith("JPY")) return [symbol, 0.02];
-    if (["USDZAR", "USDMXN", "USDTRY", "USDHUF", "USDINR", "USDKRW", "USDTHB", "USDILS"].includes(symbol)) return [symbol, 0.02];
-    return [symbol, 0.0002];
+    const pipSize = symbol === "XAUUSD" ? 0.01
+      : symbol === "BTCUSD" ? 1
+      : symbol === "ETHUSD" ? 0.1
+      : symbol.endsWith("JPY") ? 0.01
+      : 0.0001;
+    return [symbol, pipSize * 5];
   }),
 ) as Record<Symbol, number>;
 
