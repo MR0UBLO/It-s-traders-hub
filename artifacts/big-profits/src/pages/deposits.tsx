@@ -272,38 +272,38 @@ function UsdtTrc20Deposit({ address, toast }: { address: string; toast: ReturnTy
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6">
-      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto border border-white/10 bg-[#090909] px-5 py-7 text-white shadow-2xl sm:px-8">
-        <button type="button" onClick={() => setStep(1)} aria-label="Close deposit details" className="absolute right-5 top-5 text-2xl leading-none text-white/70 hover:text-white">×</button>
-        <div className="space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-1.5 sm:p-4">
+      <div className="relative max-h-[calc(100dvh-12px)] w-full max-w-xl overflow-y-auto border border-white/10 bg-[#090909] px-4 py-3 text-white shadow-2xl sm:max-h-[92vh] sm:px-6 sm:py-5">
+        <button type="button" onClick={() => setStep(1)} aria-label="Close deposit details" className="absolute right-3 top-2 z-10 text-2xl leading-none text-white/70 hover:text-white">×</button>
+        <div className="space-y-3">
           <div className="pt-1 text-center">
-            <h2 className="text-2xl font-bold">USDT deposit</h2>
-            <p className="mt-2 text-base text-white/60">TRON (TRC20)</p>
+            <h2 className="text-xl font-bold sm:text-2xl">USDT deposit</h2>
+            <p className="mt-1 text-sm text-white/60 sm:text-base">TRON (TRC20)</p>
           </div>
-          <div className="mx-auto flex w-fit items-center justify-center bg-white p-3">
-            <img src={qrUrl} alt="QR code for the USDT TRC20 deposit address" className="block h-56 w-56 max-w-full" />
+          <div className="mx-auto flex w-fit items-center justify-center bg-white p-2">
+            <img src={qrUrl} alt="QR code for the USDT TRC20 deposit address" className="block h-[clamp(112px,19vh,176px)] w-[clamp(112px,19vh,176px)] max-w-full" />
           </div>
-          <div className="space-y-2">
-            <p className="text-base font-medium">Amount to send</p>
-            <div className="flex min-h-[76px] items-center gap-3 rounded-xl bg-[#262626] px-4 py-3">
-              <p className="min-w-0 flex-1 break-all text-lg">{usdtAmount} USDT</p>
+          <div className="space-y-1">
+            <p className="text-sm font-medium sm:text-base">Amount to send</p>
+            <div className="flex min-h-[54px] items-center gap-2 rounded-xl bg-[#262626] px-3 py-2">
+              <p className="min-w-0 flex-1 break-all text-base sm:text-lg">{usdtAmount} USDT</p>
               <button type="button" onClick={() => copyValue(usdtAmount, "USDT amount copied.")} aria-label="Copy amount" className="shrink-0 p-2 text-2xl text-white/80 hover:text-white">▢</button>
             </div>
-            <p className="text-sm text-white/55">Deposit value: ${usdtAmount} USD</p>
+            <p className="text-xs text-white/55 sm:text-sm">Deposit value: ${usdtAmount} USD</p>
           </div>
-          <div className="space-y-2">
-            <p className="text-base font-medium">Payment address</p>
+          <div className="space-y-1">
+            <p className="text-sm font-medium sm:text-base">Payment address</p>
             <div className="flex min-h-[76px] items-center gap-3 rounded-xl bg-[#262626] px-4 py-3">
-              <p className="min-w-0 flex-1 break-all text-base">{address}</p>
+              <p className="min-w-0 flex-1 break-all text-sm sm:text-base">{address}</p>
               <button type="button" onClick={() => copyValue(address, "USDT TRC20 deposit address copied.")} aria-label="Copy deposit address" className="shrink-0 p-2 text-2xl text-white/80 hover:text-white">▢</button>
             </div>
           </div>
-          <div className="rounded-xl bg-[#262626] p-4 text-base leading-relaxed text-white/90">
+          <div className="rounded-xl bg-[#262626] p-3 text-sm leading-snug text-white/90 sm:text-base">
             <p><span className="mr-2 text-xl text-yellow-400">⚠</span>Send only USDT using TRON (TRC20). A different network can result in lost funds.</p>
           </div>
-          <div className="space-y-4 border-t border-white/10 pt-5">
+          <div className="space-y-2 border-t border-white/10 pt-3">
             <p className="font-medium">{paymentDetected ? "Payment detected on-chain" : "Waiting for payment"}</p>
-            <Button type="button" variant="outline" onClick={() => void checkPayment()} disabled={checking || paymentDetected} className="h-14 w-full border-white/10 bg-transparent text-base text-white hover:bg-white/5">
+            <Button type="button" variant="outline" onClick={() => void checkPayment()} disabled={checking || paymentDetected} className="h-11 w-full border-white/10 bg-transparent text-sm text-white hover:bg-white/5 sm:h-12 sm:text-base">
               <RefreshCw className={`mr-3 h-5 w-5 ${checking ? "animate-spin" : ""}`} /> Check payment status
             </Button>
             <p className="text-center text-xs text-white/45">{paymentDetected ? "A matching confirmed transfer was detected. Wallet crediting is not automated here." : "Automatically checking the TRON network every 2 seconds."}</p>
