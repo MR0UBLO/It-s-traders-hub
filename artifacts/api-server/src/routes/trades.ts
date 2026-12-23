@@ -5,7 +5,7 @@ import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { getCurrentPrice, SYMBOLS } from "../lib/market.js";
 import { logger } from "../lib/logger.js";
 import { sql } from "drizzle-orm";
-import { calculateBinarySettlement } from "../lib/binary-settlement.js";
+import { calculateBinarySettlement, isBinaryTradeWin } from "../lib/binary-settlement.js";
 
 const router = Router();
 
@@ -313,10 +313,7 @@ router.delete("/:id", requireAuth, async (req: AuthRequest, res) => {
     // Binary Options settlement
 const payoutPercent = Number(trade.payoutPercent ?? 95);
 
-const isWin =
-  trade.direction === "buy"
-    ? closePrice > entryPrice
-    : closePrice < entryPrice;
+const isWin = isBinaryTradeWin(trade.direction, entryPrice, closePrice);
 
 const result: "WIN" | "LOSS" = isWin ? "WIN" : "LOSS";
 const { profit: pl, returnAmount: payout } = calculateBinarySettlement(amt, payoutPercent, isWin);
