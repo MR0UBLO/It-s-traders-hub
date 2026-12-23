@@ -535,10 +535,10 @@ export default function Deposits() {
                       <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#0c1417]/90 p-3.5 sm:p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-400"><CheckCircle2 className="h-5 w-5" /></div>
+                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-400/15 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.35),0_0_24px_rgba(16,185,129,0.2)] ring-1 ring-emerald-400/20"><CheckCircle2 className="h-5 w-5 drop-shadow-[0_0_6px_rgba(52,211,153,0.9)]" /></div>
                             <div className="min-w-0"><p className="text-sm font-semibold text-white">Tradollar P2P agent</p><p className="text-xs text-slate-400">Official payment recipient</p></div>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-2.5 py-1.5 text-[10px] font-semibold text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> VERIFIED</span>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/40 bg-emerald-400/[0.13] px-2.5 py-1.5 text-[10px] font-semibold text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.3),0_0_22px_rgba(16,185,129,0.14)]"><CheckCircle2 className="h-3.5 w-3.5 drop-shadow-[0_0_5px_rgba(52,211,153,0.9)]" /> VERIFIED</span>
                         </div>
                         <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-3">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Recipient name</p>
