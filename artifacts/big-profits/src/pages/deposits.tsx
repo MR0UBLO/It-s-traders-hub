@@ -587,11 +587,7 @@ export default function Deposits() {
                         {(amount.trim() !== "" && Number(amount) > 0 && Number(amount) < 5) && (
                           <div role="status" className="flex items-center gap-3 rounded-xl border border-amber-400/25 bg-gradient-to-r from-amber-400/[0.12] via-amber-400/[0.07] to-transparent px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(245,158,11,0.07)]">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/25 bg-amber-400/10 text-amber-300"><Info className="h-4 w-4" /></span>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-300/80">Minimum deposit required</p>
-                              <p className="mt-0.5 text-sm font-extrabold tracking-tight text-amber-200">$5 USD <span className="px-1 text-amber-400/60">·</span> KES {(5 * USD_RATE).toLocaleString()}</p>
-                            </div>
-                            <span className="shrink-0 rounded-full border border-amber-300/20 bg-amber-300/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-200">Required</span>
+                            <p className="min-w-0 flex-1 text-sm font-extrabold tracking-tight text-amber-200">Minimum: $5 USD (KES {(5 * USD_RATE).toLocaleString()})</p>
                           </div>
                         )}
                         <div className="space-y-2 pt-1">
