@@ -1715,21 +1715,20 @@ ${n(pl).toLocaleString("en-US", {
         </motion.div>
       </div>
 
-      {/* Floating manual-trade notification. It overlays the page without
-          changing chart layout and disappears as soon as the server settles
-          the position and it is removed from openTrades. */}
-      <div className="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-[150] flex justify-center px-3">
+      {/* Compact floating manual-trade monitor. Uses live quotes and directional price movement;
+          binary-trade cash P/L is only finalized by the existing settlement engine at expiry. */}
+      <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[150] flex justify-center px-2">
         <AnimatePresence initial={false}>
           {(openTrades ?? []).length > 0 && (
             <motion.div
               key="active-manual-trade-popups"
-              initial={{ opacity: 0, y: -18, scale: 0.98 }}
+              initial={{ opacity: 0, y: -12, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ duration: 0.18 }}
               role="status"
               aria-live="polite"
-              className="w-full max-w-[620px] overflow-hidden rounded-xl border border-white/10 bg-[#101216]/95 shadow-2xl shadow-black/40 backdrop-blur-xl"
+              className="w-full max-w-[440px] overflow-hidden rounded-lg border border-white/[0.10] bg-[#0d1117]/95 shadow-xl shadow-black/35 backdrop-blur-xl"
             >
               {(openTrades as any[]).slice(0, 4).map((trade: any) => {
                 const seconds = timeLeft[trade.id] ?? Math.max(
@@ -1739,27 +1738,63 @@ ${n(pl).toLocaleString("en-US", {
                 const durationSeconds = Math.max(1, Number(trade.duration || 1));
                 const progress = Math.min(100, Math.max(0, ((durationSeconds - seconds) / durationSeconds) * 100));
                 const isBuy = trade.direction === "buy";
+                const quote = prices?.find((price: any) => price.symbol === trade.symbol);
+                const livePrice = quote
+                  ? (isBuy ? n(quote.bid) : n(quote.ask))
+                  : null;
+                const entryPrice = n(trade.entryPrice);
+                const liveMove = livePrice == null
+                  ? null
+                  : (isBuy ? livePrice - entryPrice : entryPrice - livePrice);
+                const moveFavourable = liveMove !== null && liveMove > 0;
+                const moveUnfavourable = liveMove !== null && liveMove < 0;
+                const moveColor = moveFavourable
+                  ? "text-emerald-400"
+                  : moveUnfavourable ? "text-rose-400" : "text-slate-300";
                 return (
-                  <div key={trade.id} className="border-b border-white/[0.07] px-4 py-3 last:border-b-0 sm:px-5">
-                    <div className="flex items-center gap-2 text-sm font-bold text-white">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">✓</span>
-                      <span>Trade opened</span>
-                      <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold ${isBuy ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}`}>
+                  <div key={trade.id} className="border-b border-white/[0.06] px-3 py-2 last:border-b-0">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-black text-emerald-400">✓</span>
+                      <span className="text-[11px] font-bold text-white">Trade opened</span>
+                      <span className="text-[10px] font-semibold text-slate-400">{trade.symbol} · ${n(trade.amount).toFixed(2)}</span>
+                      <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[9px] font-extrabold ${isBuy ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`}>
                         {isBuy ? "BUY" : "SELL"}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-slate-300">
-                      <span className="font-semibold">{trade.symbol} — ${n(trade.amount).toFixed(2)} USD</span>
-                      <span className="font-mono font-bold tabular-nums text-white">{seconds}s remaining</span>
+                    <div className="mt-1.5 grid grid-cols-3 gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">Entry</p>
+                        <p className="truncate font-mono text-[10px] font-semibold tabular-nums text-slate-200">{fmt(entryPrice, dp(trade.symbol))}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">Live price</p>
+                        <p className="truncate font-mono text-[10px] font-semibold tabular-nums text-white">{livePrice == null ? "—" : fmt(livePrice, dp(trade.symbol))}</p>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">Live move</p>
+                        <p className={`truncate font-mono text-[10px] font-bold tabular-nums ${moveColor}`}>
+                          {liveMove == null ? "—" : `${liveMove > 0 ? "+" : ""}${fmt(liveMove, dp(trade.symbol))}`}
+                        </p>
+                      </div>
                     </div>
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                      <motion.div className={`h-full rounded-full ${isBuy ? "bg-emerald-500" : "bg-red-500"}`} animate={{ width: `${progress}%` }} transition={{ duration: 0.35, ease: "linear" }} />
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10">
+                        <motion.div
+                          className={`h-full rounded-full ${isBuy ? "bg-emerald-500" : "bg-rose-500"}`}
+                          animate={{ width: `${progress}%` }}
+                          transition={{ duration: 0.3, ease: "linear" }}
+                        />
+                      </div>
+                      <span className="shrink-0 font-mono text-[10px] font-bold tabular-nums text-slate-300">{seconds}s</span>
+                      <span className={`shrink-0 text-[8px] font-bold uppercase tracking-wide ${moveColor}`}>
+                        {liveMove == null ? "Waiting" : moveFavourable ? "In favour" : moveUnfavourable ? "Against" : "At entry"}
+                      </span>
                     </div>
                   </div>
                 );
               })}
               {(openTrades as any[]).length > 4 && (
-                <p className="px-4 py-2 text-center text-xs text-slate-400">+ {(openTrades as any[]).length - 4} more active trades</p>
+                <p className="px-3 py-1.5 text-center text-[10px] text-slate-400">+ {(openTrades as any[]).length - 4} more active trades</p>
               )}
             </motion.div>
           )}
