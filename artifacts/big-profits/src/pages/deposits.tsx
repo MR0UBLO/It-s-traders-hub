@@ -511,7 +511,7 @@ export default function Deposits() {
           )}
 
           {/* Dedicated payment gateway view */}
-          {gatewayOpen && <Card className={method.id === "mpesa" ? "mt-3 h-auto self-start flex flex-col overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-b from-[#111c1b] via-card to-card shadow-[0_12px_40px_rgba(0,0,0,0.24)] sm:mt-4" : "border-border"}>
+          {gatewayOpen && <Card className={method.id === "mpesa" ? `${depositState === "pending" ? "mt-16" : "mt-3"} h-auto self-start flex flex-col overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-b from-[#111c1b] via-card to-card shadow-[0_12px_40px_rgba(0,0,0,0.24)] sm:mt-4` : "border-border"}>
             <CardHeader className="border-b border-white/[0.06] px-4 pb-3 pt-4 sm:px-5 sm:pb-4 sm:pt-5">
               <div className="flex items-center gap-3">
                 <div
