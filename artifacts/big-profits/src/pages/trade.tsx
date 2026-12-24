@@ -1717,7 +1717,7 @@ ${n(pl).toLocaleString("en-US", {
 
       {/* Compact floating manual-trade monitor. Uses live quotes and directional price movement;
           binary-trade cash P/L is only finalized by the existing settlement engine at expiry. */}
-      <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[150] flex justify-center px-2">
+      <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[150] flex justify-center px-3">
         <AnimatePresence initial={false}>
           {(openTrades ?? []).length > 0 && (
             <motion.div
@@ -1728,7 +1728,7 @@ ${n(pl).toLocaleString("en-US", {
               transition={{ duration: 0.18 }}
               role="status"
               aria-live="polite"
-              className="w-full max-w-[440px] overflow-hidden rounded-lg border border-white/[0.10] bg-[#0d1117]/95 shadow-xl shadow-black/35 backdrop-blur-xl"
+              className="w-full max-w-[480px] overflow-hidden rounded-xl border border-slate-500/40 bg-[#080d15]/[0.98] shadow-[0_12px_38px_rgba(0,0,0,0.62)] ring-1 ring-white/[0.06] backdrop-blur-2xl"
             >
               {(openTrades as any[]).slice(0, 4).map((trade: any) => {
                 const seconds = timeLeft[trade.id] ?? Math.max(
@@ -1752,41 +1752,41 @@ ${n(pl).toLocaleString("en-US", {
                   ? "text-emerald-400"
                   : moveUnfavourable ? "text-rose-400" : "text-slate-300";
                 return (
-                  <div key={trade.id} className="border-b border-white/[0.06] px-3 py-2 last:border-b-0">
+                  <div key={trade.id} className="border-b border-white/[0.06] px-3.5 py-3 last:border-b-0">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-black text-emerald-400">✓</span>
-                      <span className="text-[11px] font-bold text-white">Trade opened</span>
-                      <span className="text-[10px] font-semibold text-slate-400">{trade.symbol} · ${n(trade.amount).toFixed(2)}</span>
-                      <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[9px] font-extrabold ${isBuy ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`}>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] font-black text-emerald-300">✓</span>
+                      <span className="text-[13px] font-extrabold tracking-tight text-white">Trade opened</span>
+                      <span className="text-[11px] font-semibold text-slate-300">{trade.symbol} · ${n(trade.amount).toFixed(2)}</span>
+                      <span className={`ml-auto rounded-md px-2 py-1 text-[10px] font-extrabold tracking-wide ${isBuy ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`}>
                         {isBuy ? "BUY" : "SELL"}
                       </span>
                     </div>
-                    <div className="mt-1.5 grid grid-cols-3 gap-2">
+                    <div className="mt-2.5 grid grid-cols-3 gap-3">
                       <div className="min-w-0">
-                        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">Entry</p>
-                        <p className="truncate font-mono text-[10px] font-semibold tabular-nums text-slate-200">{fmt(entryPrice, dp(trade.symbol))}</p>
+                        <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Entry</p>
+                        <p className="truncate font-mono text-[12px] font-bold tabular-nums text-white">{fmt(entryPrice, dp(trade.symbol))}</p>
                       </div>
                       <div className="min-w-0">
                         <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">Live price</p>
-                        <p className="truncate font-mono text-[10px] font-semibold tabular-nums text-white">{livePrice == null ? "—" : fmt(livePrice, dp(trade.symbol))}</p>
+                        <p className="truncate font-mono text-[12px] font-bold tabular-nums text-white">{livePrice == null ? "—" : fmt(livePrice, dp(trade.symbol))}</p>
                       </div>
                       <div className="min-w-0 text-right">
                         <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">Live move</p>
-                        <p className={`truncate font-mono text-[10px] font-bold tabular-nums ${moveColor}`}>
+                        <p className={`truncate font-mono text-[12px] font-extrabold tabular-nums ${moveColor}`}>
                           {liveMove == null ? "—" : `${liveMove > 0 ? "+" : ""}${fmt(liveMove, dp(trade.symbol))}`}
                         </p>
                       </div>
                     </div>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10">
+                    <div className="mt-2.5 flex items-center gap-2.5">
+                      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10">
                         <motion.div
                           className={`h-full rounded-full ${isBuy ? "bg-emerald-500" : "bg-rose-500"}`}
                           animate={{ width: `${progress}%` }}
                           transition={{ duration: 0.3, ease: "linear" }}
                         />
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] font-bold tabular-nums text-slate-300">{seconds}s</span>
-                      <span className={`shrink-0 text-[8px] font-bold uppercase tracking-wide ${moveColor}`}>
+                      <span className="shrink-0 font-mono text-[11px] font-extrabold tabular-nums text-white">{seconds}s</span>
+                      <span className={`shrink-0 text-[9px] font-extrabold uppercase tracking-wide ${moveColor}`}>
                         {liveMove == null ? "Waiting" : moveFavourable ? "In favour" : moveUnfavourable ? "Against" : "At entry"}
                       </span>
                     </div>
