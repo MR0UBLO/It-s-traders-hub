@@ -471,8 +471,7 @@ export default function Deposits() {
             </Button>
             <div className="min-w-0">
               {method.id === "mpesa" && mpesaStep === 1 && <>
-                <h1 className="text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">Confirm your M-PESA recipient</h1>
-                <p className="mt-1 text-xs text-slate-400 sm:text-sm">Check the verified details before continuing.</p>
+                <h1 className="text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">Deposit using our verified P2P agent</h1>
               </>}
             </div>
           </div>
