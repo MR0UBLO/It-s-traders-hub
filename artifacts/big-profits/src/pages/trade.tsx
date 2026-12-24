@@ -197,9 +197,10 @@ interface TvChartProps {
   timeframe: string;
   indicators: Record<IndicatorKey, boolean>;
   isFullscreen: boolean;
+  activeTrades: any[];
 }
 
-function TvChart({ symbol, timeframe, indicators, isFullscreen }: TvChartProps) {
+function TvChart({ symbol, timeframe, indicators, isFullscreen, activeTrades }: TvChartProps) {
   const containerRef    = useRef<HTMLDivElement>(null);
   const volContainerRef = useRef<HTMLDivElement>(null);
 
@@ -211,6 +212,7 @@ function TvChart({ symbol, timeframe, indicators, isFullscreen }: TvChartProps) 
   const ema21Ref         = useRef<ISeriesApi<"Line",        Time> | null>(null);
   const sma50Ref         = useRef<ISeriesApi<"Line",        Time> | null>(null);
   const sma200Ref        = useRef<ISeriesApi<"Line",        Time> | null>(null);
+  const tradeEntryLinesRef = useRef<Array<{ series: ISeriesApi<"Candlestick", Time>; line: any }>>([]);
 
   const lastCandlesRef   = useRef<RawCandle[]>([]);
   const seededRef        = useRef(false);
@@ -559,6 +561,42 @@ function TvChart({ symbol, timeframe, indicators, isFullscreen }: TvChartProps) 
     });
     setOhlc({ o: synced.open, h: synced.high, l: synced.low, c: synced.close });
   }, [livePrice]);
+
+  // Draw one persistent horizontal entry marker for every open trade on this
+  // instrument. Markers are removed as soon as the open-position query no
+  // longer contains that trade, and recreated for the newly selected symbol.
+  useEffect(() => {
+    tradeEntryLinesRef.current.forEach(({ series, line }) => {
+      try { series.removePriceLine(line); } catch { /* chart may be rebuilding */ }
+    });
+    tradeEntryLinesRef.current = [];
+
+    const series = candleSeriesRef.current;
+    if (!series) return;
+
+    (activeTrades ?? []).forEach((trade: any) => {
+      if (trade.symbol !== symbol) return;
+      const entry = n(trade.entryPrice);
+      if (!Number.isFinite(entry) || entry <= 0) return;
+      const isBuy = trade.direction === "buy";
+      const line = series.createPriceLine({
+        price: entry,
+        color: isBuy ? "#10b981" : "#f43f5e",
+        lineWidth: 2,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: isBuy ? "BUY ENTRY" : "SELL ENTRY",
+      });
+      tradeEntryLinesRef.current.push({ series, line });
+    });
+
+    return () => {
+      tradeEntryLinesRef.current.forEach(({ series: owner, line }) => {
+        try { owner.removePriceLine(line); } catch { /* chart may be rebuilding */ }
+      });
+      tradeEntryLinesRef.current = [];
+    };
+  }, [activeTrades, symbol]);
 
   /* Polling loop */
   useEffect(() => {
@@ -1386,7 +1424,7 @@ useEffect(() => {
 
             {/* The chart */}
             <div className="flex-1" style={{ minHeight: 0 }}>
-              <TvChart symbol={symbol} timeframe={timeframe} indicators={indicators} isFullscreen={isFullscreen} />
+              <TvChart symbol={symbol} timeframe={timeframe} indicators={indicators} isFullscreen={isFullscreen} activeTrades={openTrades ?? []} />
             </div>
           </motion.div>
 
