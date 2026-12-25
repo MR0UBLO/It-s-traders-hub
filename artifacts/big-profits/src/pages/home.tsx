@@ -485,9 +485,9 @@ export default function Home() {
                   { label: "Withdraw", href: "/login" },
                 ] },
               { title: "Company", links: [
-                  { label: "Support", href: isAuthenticated ? "/support" : "/login" },
-                  { label: "Copy AI", href: isAuthenticated ? "/copy-ai" : "/login" },
-                  { label: "Settings", href: isAuthenticated ? "/settings" : "/login" },
+                  { label: "Support", href: "/login" },
+                  { label: "Copy AI", href: "/login" },
+                  { label: "Settings", href: "/login" },
                 ] },
             ].map(({ title, links }) => (
               <div key={title}>
