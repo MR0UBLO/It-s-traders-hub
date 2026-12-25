@@ -298,21 +298,42 @@ export default function Home() {
         </section>
 
         {/* ── STATS ── */}
-        <section className="border-y border-border bg-card/30 py-12">
-          <div className="container mx-auto px-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <section className="relative isolate overflow-hidden border-y border-white/[0.06] bg-[#080d18] py-10 sm:py-14">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_50%,rgba(16,185,129,0.09),transparent_38%),radial-gradient(ellipse_at_85%_45%,rgba(59,130,246,0.09),transparent_40%)]" />
+          <div className="container relative mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="mb-6 flex items-center justify-center gap-2">
+              <span className="h-px w-7 bg-emerald-400/50" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-slate-400">Tradollar at a glance</span>
+              <span className="h-px w-7 bg-emerald-400/50" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {[
-                { to: 50000, suffix: "+", label: "Active Traders" },
-                { to: 25000000, prefix: "$", suffix: "+", label: "Volume Traded" },
-                { to: 99, suffix: ".9%", label: "Uptime" },
-                { to: 100, suffix: "+", label: "Supported Markets" },
-              ].map(({ to, prefix, suffix, label }) => (
-                <div key={label}>
-                  <p className="text-3xl font-bold text-primary mb-1">
+                { to: 50000, suffix: "+", label: "Active Traders", Icon: Users, tone: "text-emerald-300", glow: "from-emerald-400/15" },
+                { to: 25000000, prefix: "$", suffix: "+", label: "Volume Traded", Icon: TrendingUp, tone: "text-sky-300", glow: "from-sky-400/15" },
+                { to: 99, suffix: ".9%", label: "Uptime", Icon: Shield, tone: "text-violet-300", glow: "from-violet-400/15" },
+                { to: 100, suffix: "+", label: "Supported Markets", Icon: Globe, tone: "text-amber-300", glow: "from-amber-400/15" },
+              ].map(({ to, prefix, suffix, label, Icon, tone, glow }, index) => (
+                <motion.div
+                  key={label}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 0.45, delay: index * 0.07 }}
+                  className={`group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-br ${glow} via-white/[0.035] to-[#0b1220] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-white/[0.18] hover:shadow-[0_18px_42px_rgba(0,0,0,0.32)] sm:rounded-3xl sm:p-5`}
+                >
+                  <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/[0.035] blur-2xl transition-opacity group-hover:opacity-100" />
+                  <div className="relative flex items-center justify-between gap-2">
+                    <div className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-black/20 ${tone}`}>
+                      <Icon className="h-4 w-4" strokeWidth={1.8} />
+                    </div>
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
+                  </div>
+                  <p className="relative mt-5 whitespace-nowrap text-[clamp(1.35rem,5vw,2.15rem)] font-bold leading-none tracking-[-0.045em] text-white tabular-nums">
                     <Counter to={to} prefix={prefix} suffix={suffix} />
                   </p>
-                  <p className="text-sm text-muted-foreground">{label}</p>
-                </div>
+                  <p className="relative mt-2 text-[11px] font-medium tracking-wide text-slate-400 sm:text-xs">{label}</p>
+                  <div className={`pointer-events-none absolute bottom-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-50`} />
+                </motion.div>
               ))}
             </div>
           </div>
