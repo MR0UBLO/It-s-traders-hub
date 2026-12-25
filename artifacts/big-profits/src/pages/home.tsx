@@ -344,7 +344,7 @@ export default function Home() {
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-14">
               <h2 className="text-3xl font-bold tracking-tight">Everything you need to trade</h2>
-              <p className="text-muted-foreground mt-3 max-w-xl mx-auto">A complete fintech ecosystem built for modern traders.</p>
+              <p className="mt-4 mx-auto max-w-2xl text-base sm:text-lg leading-relaxed tracking-[0.01em] text-slate-400">A complete fintech ecosystem built for modern traders.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-5">
               {[
