@@ -148,8 +148,9 @@ export default function Home() {
                     <span className="text-primary">professional.</span>
                   </h1>
                 </motion.div>
-                <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5 }} className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                  A complete fintech ecosystem built for modern traders, combining advanced AI trading tools, real-time market intelligence, automated trading solutions, professional charting, copy trading, and seamless M-PESA payments — all in one powerful platform.
+                <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5 }} className="max-w-xl text-base sm:text-lg leading-7 sm:leading-8 tracking-[0.005em] text-slate-300">
+                  <span className="font-semibold text-slate-100">A complete fintech ecosystem built for modern traders.</span>{" "}
+                  Experience intelligent AI trading, real-time market intelligence, automated trading, professional charting, copy trading and seamless M-PESA payments — all in one platform.
                 </motion.p>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.5 }} className="flex flex-wrap gap-3">
                   <Link href="/register">
