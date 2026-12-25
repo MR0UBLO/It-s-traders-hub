@@ -344,7 +344,7 @@ export default function Home() {
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-14">
               <h2 className="text-3xl font-bold tracking-tight">Everything you need to trade</h2>
-              <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">Tradollar gives you a professional trading terminal, real-time AI signals, M-PESA deposits, and copy trading — all in one platform.</p>
+              <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">Tradollar brings advanced trading technology, real-time market insights, AI-powered signals, seamless M-PESA funding, and copy trading together in one integrated fintech ecosystem built for modern traders.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-5">
               {[
