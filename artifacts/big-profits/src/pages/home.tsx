@@ -149,7 +149,7 @@ export default function Home() {
                   </h1>
                 </motion.div>
                 <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5 }} className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                  Tradollar gives you a professional trading terminal, real-time AI signals, M-PESA deposits, and copy trading — all in one platform.
+                  A complete fintech ecosystem built for modern traders, combining advanced AI trading tools, real-time market intelligence, automated trading solutions, professional charting, copy trading, and seamless M-PESA payments — all in one powerful platform.
                 </motion.p>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.5 }} className="flex flex-wrap gap-3">
                   <Link href="/register">
