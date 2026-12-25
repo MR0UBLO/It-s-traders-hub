@@ -95,11 +95,6 @@ router.post("/start", requireAuth, async (req: AuthRequest, res) => {
         .where(eq(usersTable.id, req.userId!))
         .limit(1);
       const ownerEmail = accountOwner?.email.trim().toLowerCase();
-      if (ownerEmail === "morrisgithae16@gmail.com" && investmentAmount < 25) {
-        return res.status(400).json({
-          error: "Insufficient amount for Fortunex Ai trading risk management. This AI can only trade with a minimum budget of $25.00. Risk management required is $25.00 or above."
-        });
-      }
       if (ownerEmail === "stevomusyoks@gmail.com" && investmentAmount < 31) {
         return res.status(400).json({
           error: "Insufficient amount for Fortunex Ai trading risk management. This AI can only trade with a minimum budget of $31.00. Risk management required is above $30.00."
