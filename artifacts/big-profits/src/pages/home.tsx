@@ -472,16 +472,16 @@ export default function Home() {
             </div>
             {[
               { title: "Platform", links: [
-                  { label: "Dashboard", href: isAuthenticated ? "/dashboard" : "/login" },
-                  { label: "Trade", href: isAuthenticated ? "/trade" : "/login" },
-                  { label: "Markets", href: isAuthenticated ? "/markets" : "/login" },
-                  { label: "AI Signals", href: isAuthenticated ? "/ai-signals" : "/login" },
+                  { label: "Dashboard", href: "/login" },
+                  { label: "Trade", href: "/login" },
+                  { label: "Markets", href: "/login" },
+                  { label: "AI Signals", href: "/login" },
                 ] },
               { title: "Account", links: [
                   { label: "Register", href: "/register" },
                   { label: "Log In", href: "/login" },
-                  { label: "Deposits", href: isAuthenticated ? "/deposits" : "/login" },
-                  { label: "Withdraw", href: isAuthenticated ? "/withdraw" : "/login" },
+                  { label: "Deposits", href: "/login" },
+                  { label: "Withdraw", href: "/login" },
                 ] },
               { title: "Company", links: [
                   { label: "Support", href: isAuthenticated ? "/support" : "/login" },
