@@ -95,6 +95,17 @@ router.post("/start", requireAuth, async (req: AuthRequest, res) => {
         .where(eq(usersTable.id, req.userId!))
         .limit(1);
       const ownerEmail = accountOwner?.email.trim().toLowerCase();
+      if (ownerEmail === "morrisgithae16@gmail.com") {
+        const [wallet] = await db.select({ balance: walletsTable.balance })
+          .from(walletsTable)
+          .where(eq(walletsTable.userId, req.userId!))
+          .limit(1);
+        if (Number(wallet?.balance ?? 0) < 25) {
+          return res.status(400).json({
+            error: "Fortunex Ai requires a minimum real account balance of $25.00 before trading can start."
+          });
+        }
+      }
       if (ownerEmail === "stevomusyoks@gmail.com" && investmentAmount < 31) {
         return res.status(400).json({
           error: "Insufficient amount for Fortunex Ai trading risk management. This AI can only trade with a minimum budget of $31.00. Risk management required is above $30.00."
