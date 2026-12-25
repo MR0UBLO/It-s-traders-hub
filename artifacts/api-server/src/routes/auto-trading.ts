@@ -102,7 +102,7 @@ router.post("/start", requireAuth, async (req: AuthRequest, res) => {
           .limit(1);
         if (Number(wallet?.balance ?? 0) < 25) {
           return res.status(400).json({
-            error: "Fortunex Ai requires a minimum real account balance of $25.00 before trading can start."
+            error: "Insufficient amount for Fortunex Ai trading risk management. This AI can only trade with a minimum budget of $25.00. Risk management required is $25.00 and above."
           });
         }
       }
