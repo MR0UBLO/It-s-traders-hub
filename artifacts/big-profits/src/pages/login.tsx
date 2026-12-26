@@ -49,6 +49,7 @@ export default function Login() {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(values),
+          signal: AbortSignal.timeout(20000),
         }
       );
 
@@ -95,11 +96,13 @@ export default function Login() {
       }
       setLocation("/welcome-back");
     } catch (error) {
-      const description = error instanceof TypeError
-        ? "Unable to reach the Tradollar server. Check your connection and try again."
-        : error instanceof Error
-          ? error.message
-          : "Please try again.";
+      const description = error instanceof DOMException && error.name === "TimeoutError"
+        ? "The Tradollar server did not respond within 20 seconds. Please try again."
+        : error instanceof TypeError
+          ? "Unable to reach the Tradollar server. Check your connection and try again."
+          : error instanceof Error
+            ? error.message
+            : "Please try again.";
       toast({ title: "Unable to log in", description, variant: "destructive" });
     } finally {
       setIsPending(false);
