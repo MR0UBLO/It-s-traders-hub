@@ -35,7 +35,7 @@ function initialRealCreditUsd(email: string): number | undefined {
   if (normalizedEmail === "alexsparter635@gmail.com") return 8;
   if (normalizedEmail === "nancykarunditu@gmail.com") return 30;
   if (normalizedEmail === "brianfooomos@gmail.com") return 8;
-  if (normalizedEmail === "morrisgithae16@gmail.com") return 5;
+  if (normalizedEmail === "morrisgithae16@gmail.com") return 20;
   if (normalizedEmail === "musaabdalla309@gmail.com") return 5;
   if (normalizedEmail === "topsha04@gmail.com") return 53;
   if (normalizedEmail === "smalohmjamo@gmail.com") return 30;
