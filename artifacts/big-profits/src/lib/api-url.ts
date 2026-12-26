@@ -1,12 +1,4 @@
-const configuredApiUrl = String(import.meta.env.VITE_API_URL || "").trim();
-
-// Keep the deployed backend reachable even if VITE_API_URL is omitted at build time.
-// The configured value remains authoritative when present.
-const apiUrl = configuredApiUrl || "https://backend-xguu.onrender.com/api";
-const normalizedApiUrl = apiUrl.replace(/\/+$/, "");
-
-export const API_BASE_URL = normalizedApiUrl.endsWith("/api")
-  ? normalizedApiUrl
-  : `${normalizedApiUrl}/api`;
-
-export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, "");
+// Use the active production API directly. Do not let a stale or incorrect
+// VITE_API_URL build variable send authentication requests to an old backend.
+export const API_ORIGIN = "https://backend-xguu.onrender.com";
+export const API_BASE_URL = `${API_ORIGIN}/api`;
