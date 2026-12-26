@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { API_BASE_URL } from "@/lib/api-url";
 import { TrendingUp, Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
@@ -43,15 +44,25 @@ export default function Login() {
     setIsPending(true);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/login`,
+        `${API_BASE_URL}/auth/login`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(values),
         }
       );
 
-      const data = await res.json();
+      // Read the response safely so proxy/HTML errors are not mislabeled as
+      // generic network failures when the server did respond.
+      const responseText = await res.text();
+      let data: any = {};
+      if (responseText) {
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(`The server returned an unexpected response (${res.status}). Please try again.`);
+        }
+      }
 
       if (!res.ok) {
         if (res.status === 403 && (data.error?.includes("Access to Tradollar is restricted") || data.error?.includes("temporarily suspended"))) {
@@ -83,8 +94,13 @@ export default function Login() {
         });
       }
       setLocation("/welcome-back");
-    } catch {
-      toast({ title: "Network error", description: "Please try again.", variant: "destructive" });
+    } catch (error) {
+      const description = error instanceof TypeError
+        ? "Unable to reach the Tradollar server. Check your connection and try again."
+        : error instanceof Error
+          ? error.message
+          : "Please try again.";
+      toast({ title: "Unable to log in", description, variant: "destructive" });
     } finally {
       setIsPending(false);
     }
