@@ -9,8 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { API_BASE_URL } from "@/lib/api-url";
 import { TrendingUp, Loader2, Mail, ArrowLeft, ShieldCheck } from "lucide-react";
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = API_BASE_URL;
 const registerSchema = z.object({
   
   name: z.string().min(2, "Name must be at least 2 characters"),
