@@ -3,8 +3,9 @@ import App from "./App";
 import "./index.css";
 import { setBaseUrl } from "@workspace/api-client-react";
 import { getSocket } from "./lib/socket";
+import { API_BASE_URL } from "./lib/api-url";
 
-setBaseUrl(import.meta.env.VITE_API_URL);
+setBaseUrl(API_BASE_URL);
 
 // Apply the dark theme before the app renders; respect an explicit saved light-theme choice.
 try {
