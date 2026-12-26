@@ -53,6 +53,7 @@ export default function Register() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
+        signal: AbortSignal.timeout(20000),
       });
       const data = await res.json();
 
@@ -79,8 +80,11 @@ export default function Register() {
       } else {
         toast({ title: "Account created!", description: "Use the code shown below to verify your account." });
       }
-    } catch {
-      toast({ title: "Network error", description: "Please try again.", variant: "destructive" });
+    } catch (error) {
+      const description = error instanceof DOMException && error.name === "TimeoutError"
+        ? "The Tradollar server did not respond within 20 seconds. Please try again."
+        : "Unable to reach the Tradollar server. Check your connection and try again.";
+      toast({ title: "Network error", description, variant: "destructive" });
     } finally {
       setIsPending(false);
     }
@@ -97,6 +101,7 @@ export default function Register() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, otp }),
+        signal: AbortSignal.timeout(20000),
       });
       const data = await res.json();
 
@@ -121,6 +126,7 @@ export default function Register() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId }),
+        signal: AbortSignal.timeout(20000),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -134,8 +140,11 @@ export default function Register() {
       } else {
         toast({ title: "New code generated", description: "Use the code shown below." });
       }
-    } catch {
-      toast({ title: "Network error", variant: "destructive" });
+    } catch (error) {
+      const description = error instanceof DOMException && error.name === "TimeoutError"
+        ? "The Tradollar server did not respond within 20 seconds. Please try again."
+        : "Unable to reach the Tradollar server. Check your connection and try again.";
+      toast({ title: "Network error", description, variant: "destructive" });
     } finally {
       setIsResending(false);
     }
