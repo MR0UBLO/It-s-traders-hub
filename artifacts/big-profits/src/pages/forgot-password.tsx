@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { API_BASE_URL } from "@/lib/api-url";
 import { TrendingUp, Loader2, ArrowLeft } from "lucide-react";
 
 export default function ForgotPassword() {
@@ -27,7 +28,7 @@ export default function ForgotPassword() {
     }
     setIsPending(true);
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/change-password-by-email`, {
+      const res = await fetch(`${API_BASE_URL}/auth/change-password-by-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, currentPassword, newPassword }),
