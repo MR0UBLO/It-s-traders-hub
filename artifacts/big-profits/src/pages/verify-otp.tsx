@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { API_BASE_URL } from "@/lib/api-url";
 import { TrendingUp, Loader2, ShieldCheck, RefreshCw } from "lucide-react";
 
 export default function VerifyOtp() {
@@ -43,7 +44,7 @@ export default function VerifyOtp() {
 
     try {
       const res = await fetch(
-  `${import.meta.env.VITE_API_URL}/auth/verify-otp`,
+  `${API_BASE_URL}/auth/verify-otp`,
   {
     method: "POST",
     headers: {
@@ -77,7 +78,7 @@ const data = await res.json();
   const onResend = async () => {
     setIsResending(true);
     try {
-      const res  = await fetch("/api/auth/resend-otp", {
+      const res  = await fetch(`${API_BASE_URL}/auth/resend-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: Number(userId) }),
