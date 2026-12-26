@@ -33,6 +33,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { getSocket } from "@/lib/socket";
 import { toast } from "@/hooks/use-toast";
+import { API_BASE_URL } from "@/lib/api-url";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -52,7 +53,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
       }
 
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
+        const response = await fetch(`${API_BASE_URL}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
