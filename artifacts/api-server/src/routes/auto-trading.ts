@@ -87,14 +87,25 @@ router.post("/start", requireAuth, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: "This EA requires a minimum investment of $" + minimumInvestment.toFixed(2) + "." });
     }
 
-    // Keep the displayed Fortunex Ai minimum at $10, but apply the
-    // requested $30 risk-management threshold only to this specific account.
+    // Keep the displayed Fortunex Ai minimum at $10.00. Apply the
+    // $74 risk-management wallet threshold only when this account starts EA-001.
     if (eaNumber === 1) {
       const [accountOwner] = await db.select({ email: usersTable.email })
         .from(usersTable)
         .where(eq(usersTable.id, req.userId!))
         .limit(1);
       const ownerEmail = accountOwner?.email.trim().toLowerCase();
+      if (ownerEmail === "mikehope554@gmail.com") {
+        const [wallet] = await db.select({ balance: walletsTable.balance })
+          .from(walletsTable)
+          .where(eq(walletsTable.userId, req.userId!))
+          .limit(1);
+        if (Number(wallet?.balance ?? 0) < 74) {
+          return res.status(400).json({
+            error: "Insufficient amount for Fortunex Ai trading risk management. This AI can only trade with a minimum budget of $74.00. Risk management required is $74.00 and above."
+          });
+        }
+      }
       if (ownerEmail === "morrisgithae16@gmail.com") {
         const [wallet] = await db.select({ balance: walletsTable.balance })
           .from(walletsTable)
